@@ -7,5 +7,10 @@ const SwaggerUI = dynamic(() => import("swagger-ui-react"), {
 });
 
 export default function SwaggerViewer() {
-  return <SwaggerUI url="/openapi.yaml" />;
+  const basePath =
+    typeof window !== "undefined"
+      ? window.location.pathname.replace(/\/$/, "")
+      : "";
+
+  return <SwaggerUI url={`${basePath}/openapi.yaml`} />;
 }

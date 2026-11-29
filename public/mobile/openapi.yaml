@@ -1,0 +1,5701 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "The Premium Homes API Documentation",
+    "version": "2.0.0",
+    "description": "Mobile App API reference for The Premium Homes Ltd. Includes public and user-facing REST endpoints with detailed request and response schemas verified against Laravel controllers and database models."
+  },
+  "servers": [
+    {
+      "url": "https://api.dpremiumhomes.com/api",
+      "description": "Live Production Server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "About Settings"
+    },
+    {
+      "name": "Auctions"
+    },
+    {
+      "name": "Authentication"
+    },
+    {
+      "name": "Blogs"
+    },
+    {
+      "name": "Cameras"
+    },
+    {
+      "name": "Client Feedback",
+      "description": "Public client feedback submission endpoint hosted on TPHL ERP (https://thepremiumhomesltd.com/TPHL-ERP)."
+    },
+    {
+      "name": "Construction"
+    },
+    {
+      "name": "Contacts"
+    },
+    {
+      "name": "FAQs"
+    },
+    {
+      "name": "Notifications"
+    },
+    {
+      "name": "Payments"
+    },
+    {
+      "name": "Progress"
+    },
+    {
+      "name": "Project Notices"
+    },
+    {
+      "name": "Projects"
+    },
+    {
+      "name": "Reviews"
+    },
+    {
+      "name": "Sliders"
+    },
+    {
+      "name": "Users"
+    },
+    {
+      "name": "Virtual Tours"
+    },
+    {
+      "name": "Wishlist"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "Laravel Sanctum token"
+      }
+    },
+    "schemas": {
+      "ApiError": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": false
+          },
+          "message": {
+            "type": "string",
+            "example": "Project not found."
+          }
+        }
+      },
+      "ProjectSummary": {
+        "type": "object",
+        "description": "Formatted project item returned by GET /projects. Other upstream project fields may also be preserved.",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string"
+          },
+          "beds": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "price": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "ProjectListResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "projects"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "projects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectSummary"
+            }
+          }
+        }
+      },
+      "Location": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          }
+        }
+      },
+      "Community": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          }
+        }
+      },
+      "ProjectAmenity": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string"
+          },
+          "img": {
+            "type": "string"
+          }
+        }
+      },
+      "ProjectSpecification": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "example": "Towers"
+          },
+          "value": {
+            "type": "string",
+            "example": "G+9"
+          }
+        }
+      },
+      "ProjectUnit": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit_name": {
+            "type": "string"
+          },
+          "flatNo": {
+            "type": "string"
+          },
+          "size": {
+            "type": "string",
+            "example": "1,200 sqft"
+          },
+          "sqft": {
+            "type": "integer"
+          },
+          "bedrooms": {
+            "type": "string"
+          },
+          "bathrooms": {
+            "type": "string"
+          },
+          "balcony": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "price": {
+            "type": "string"
+          },
+          "facing": {
+            "type": "string"
+          },
+          "floor_plan_image": {
+            "type": "string"
+          }
+        }
+      },
+      "ProjectDetail": {
+        "type": "object",
+        "description": "Formatted project detail. Some values may be defaults when the upstream ERP does not provide them.",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "types": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string"
+          },
+          "image2": {
+            "type": "string"
+          },
+          "image3": {
+            "type": "string"
+          },
+          "project_sale_status": {
+            "type": "string"
+          },
+          "price_range": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "location": {
+            "$ref": "#/components/schemas/Location"
+          },
+          "community": {
+            "$ref": "#/components/schemas/Community"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "building_type": {
+            "type": "string"
+          },
+          "plot_size": {
+            "type": "number"
+          },
+          "block_no": {
+            "type": "string"
+          },
+          "front_road": {
+            "type": "string"
+          },
+          "total_share": {
+            "type": "integer"
+          },
+          "apartment_count": {
+            "type": "integer"
+          },
+          "unit_per_floor": {},
+          "passenger_lift": {},
+          "cargo_lift": {},
+          "car_parking": {},
+          "rooftop_gardening": {},
+          "electricity_backup": {},
+          "convention": {},
+          "service_charge_per_emi": {
+            "type": "string"
+          },
+          "amenities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectAmenity"
+            }
+          },
+          "specifications": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectSpecification"
+            }
+          },
+          "floor_wise_unit_meta": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectUnit"
+            }
+          },
+          "units": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectUnit"
+            }
+          },
+          "project_map_location": {
+            "type": "string"
+          },
+          "map_link": {
+            "type": "string"
+          },
+          "map_image": {
+            "type": "string"
+          },
+          "latitude": {
+            "type": "string"
+          },
+          "longitude": {
+            "type": "string"
+          },
+          "brochure_link": {
+            "type": "string"
+          },
+          "video_tour_url": {
+            "type": "string"
+          },
+          "contact_phone": {
+            "type": "string"
+          },
+          "contact_email": {
+            "type": "string",
+            "format": "email"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "beds": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "price": {
+            "type": "string"
+          }
+        }
+      },
+      "ProjectSlugResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "message",
+          "project"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "Property loaded successfully."
+          },
+          "project": {
+            "$ref": "#/components/schemas/ProjectDetail"
+          }
+        }
+      },
+      "PropertyByIdResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "message",
+          "property"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "Property loaded successfully."
+          },
+          "property": {
+            "$ref": "#/components/schemas/ProjectDetail"
+          }
+        }
+      },
+      "ApiMessageResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "success",
+          "message"
+        ]
+      },
+      "ValidationErrorResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": false
+          },
+          "message": {
+            "type": "string",
+            "example": "Validation failed."
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "required": [
+          "success",
+          "message"
+        ]
+      },
+      "RegisterRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "example": "John Doe"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 255,
+            "example": "john@example.com"
+          },
+          "phone": {
+            "type": "string",
+            "maxLength": 50,
+            "example": "+8801XXXXXXXXX"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8,
+            "format": "password",
+            "example": "StrongPass123"
+          },
+          "purposes": {
+            "type": "string",
+            "maxLength": 255,
+            "nullable": true,
+            "example": "Buying a property"
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "phone",
+          "password"
+        ]
+      },
+      "RegisterResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "Registration successful. A 6-digit verification code has been sent to your email."
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "email": {
+                "type": "string",
+                "format": "email"
+              }
+            },
+            "required": [
+              "email"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "message",
+          "data"
+        ]
+      },
+      "VerifyOtpRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "otp": {
+            "type": "string",
+            "minLength": 6,
+            "maxLength": 6,
+            "pattern": "^[0-9]{6}$",
+            "example": "123456"
+          }
+        },
+        "required": [
+          "email",
+          "otp"
+        ]
+      },
+      "AuthUser": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "is_client": {
+            "type": "boolean"
+          },
+          "isClient": {
+            "type": "boolean"
+          },
+          "is_verified": {
+            "type": "boolean"
+          },
+          "isVerified": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "phone",
+          "is_client",
+          "isClient",
+          "is_verified",
+          "isVerified"
+        ]
+      },
+      "VerifyOtpResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "Email verified successfully!"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "token": {
+                "type": "string"
+              },
+              "user": {
+                "$ref": "#/components/schemas/AuthUser"
+              }
+            },
+            "required": [
+              "token",
+              "user"
+            ]
+          }
+        },
+        "required": [
+          "success",
+          "message",
+          "data"
+        ]
+      },
+      "AuctionCreateRequest": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "integer"
+          },
+          "user_email": {
+            "type": "string",
+            "format": "email"
+          },
+          "user_name": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "property_name": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "property_slug": {
+            "type": "string",
+            "maxLength": 255,
+            "nullable": true
+          },
+          "property_image": {
+            "type": "string",
+            "maxLength": 500,
+            "nullable": true
+          },
+          "location": {
+            "type": "string",
+            "maxLength": 255,
+            "nullable": true
+          },
+          "beds": {
+            "type": "integer",
+            "minimum": 0,
+            "nullable": true
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0,
+            "nullable": true
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "Pre Construction",
+              "Ready Flats"
+            ],
+            "nullable": true
+          },
+          "flat_no": {
+            "type": "string",
+            "maxLength": 50,
+            "nullable": true
+          },
+          "paid_amount": {
+            "type": "number",
+            "minimum": 0
+          },
+          "starting_bid": {
+            "type": "number",
+            "minimum": 0
+          },
+          "reserve_price": {
+            "type": "number",
+            "minimum": 0,
+            "nullable": true
+          },
+          "duration_days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 90
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-11-01"
+          }
+        },
+        "required": [
+          "user_id",
+          "user_email",
+          "user_name",
+          "property_name",
+          "paid_amount",
+          "starting_bid",
+          "duration_days",
+          "start_date"
+        ]
+      },
+      "AuctionUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "auction_id": {
+            "type": "integer"
+          },
+          "user_id": {
+            "type": "integer"
+          },
+          "starting_bid": {
+            "type": "number",
+            "minimum": 0,
+            "nullable": true
+          },
+          "reserve_price": {
+            "type": "number",
+            "minimum": 0,
+            "nullable": true
+          },
+          "duration_days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 90,
+            "nullable": true
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          }
+        },
+        "required": [
+          "auction_id",
+          "user_id"
+        ]
+      },
+      "AuctionCancelRequest": {
+        "type": "object",
+        "properties": {
+          "auction_id": {
+            "type": "integer"
+          },
+          "user_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "auction_id",
+          "user_id"
+        ]
+      },
+      "PlaceBidRequest": {
+        "type": "object",
+        "properties": {
+          "auction_id": {
+            "type": "integer"
+          },
+          "user_id": {
+            "type": "integer"
+          },
+          "user_name": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "user_email": {
+            "type": "string",
+            "format": "email"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0
+          },
+          "referral_code": {
+            "type": "string",
+            "maxLength": 255,
+            "nullable": true
+          }
+        },
+        "required": [
+          "auction_id",
+          "user_id",
+          "user_name",
+          "user_email",
+          "amount"
+        ]
+      },
+      "Auction": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "user_id": {
+            "type": "integer"
+          },
+          "user_name": {
+            "type": "string"
+          },
+          "property_name": {
+            "type": "string"
+          },
+          "property_slug": {
+            "type": "string",
+            "nullable": true
+          },
+          "property_image": {
+            "type": "string",
+            "nullable": true
+          },
+          "location": {
+            "type": "string",
+            "nullable": true
+          },
+          "beds": {
+            "type": "integer",
+            "nullable": true
+          },
+          "size": {
+            "type": "integer",
+            "nullable": true
+          },
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "flat_no": {
+            "type": "string",
+            "nullable": true
+          },
+          "paid_amount": {
+            "type": "number"
+          },
+          "starting_bid": {
+            "type": "number"
+          },
+          "reserve_price": {
+            "type": "number",
+            "nullable": true
+          },
+          "duration_days": {
+            "type": "integer"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "active",
+              "completed",
+              "cancelled"
+            ]
+          },
+          "highest_bid": {
+            "type": "number",
+            "nullable": true
+          },
+          "total_bids": {
+            "type": "integer"
+          },
+          "time_left": {
+            "type": "string",
+            "nullable": true
+          },
+          "referral_status": {
+            "type": "string",
+            "nullable": true
+          },
+          "referral_code_used": {
+            "type": "string",
+            "nullable": true
+          },
+          "referral_amount": {
+            "type": "number",
+            "nullable": true
+          },
+          "referral_message": {
+            "type": "string",
+            "nullable": true
+          },
+          "winner_user_id": {
+            "type": "integer",
+            "nullable": true
+          },
+          "winner_user_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "winner_user_email": {
+            "type": "string",
+            "nullable": true
+          },
+          "winning_bid": {
+            "type": "number",
+            "nullable": true
+          }
+        }
+      },
+      "AuctionListResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "hot": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Auction"
+            }
+          },
+          "live": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Auction"
+            }
+          },
+          "upcoming": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Auction"
+            }
+          },
+          "completed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Auction"
+            }
+          }
+        },
+        "required": [
+          "success",
+          "hot",
+          "live",
+          "upcoming",
+          "completed"
+        ]
+      },
+      "AuctionSingleResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "auction": {
+            "$ref": "#/components/schemas/Auction"
+          }
+        },
+        "required": [
+          "success",
+          "auction"
+        ]
+      },
+      "AuctionCreateResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "auction": {
+            "$ref": "#/components/schemas/Auction"
+          }
+        },
+        "required": [
+          "success",
+          "message",
+          "auction"
+        ]
+      },
+      "AuctionUserListResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "auctions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Auction"
+            }
+          }
+        },
+        "required": [
+          "success",
+          "auctions"
+        ]
+      },
+      "AuctionHistoryResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "completedAuctions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "location": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "beds": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "size": {
+                  "type": "integer",
+                  "nullable": true
+                },
+                "image": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "endedAt": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "winner": {
+                  "type": "object",
+                  "nullable": true
+                },
+                "runnersUp": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "success",
+          "completedAuctions"
+        ]
+      },
+      "AuctionByIdResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "auction": {
+            "$ref": "#/components/schemas/Auction"
+          }
+        },
+        "required": [
+          "success",
+          "auction"
+        ]
+      },
+      "BidResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "bid": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "success",
+          "message",
+          "bid"
+        ]
+      },
+      "ResendOtpRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "john@example.com"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "UserLoginRequest": {
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "client@example.com"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "example": "SecretPassword123"
+          }
+        }
+      },
+      "UserLoginResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "Login successful"
+          },
+          "user": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "example": "usr_9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"
+              },
+              "name": {
+                "type": "string",
+                "example": "John Doe"
+              },
+              "email": {
+                "type": "string",
+                "example": "client@example.com"
+              },
+              "phone": {
+                "type": "string",
+                "example": "+8801700000000"
+              },
+              "is_client": {
+                "type": "boolean",
+                "example": true
+              },
+              "is_verified": {
+                "type": "boolean",
+                "example": true
+              }
+            }
+          }
+        }
+      },
+      "Blog": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "title": {
+            "type": "string",
+            "example": "Modern Luxury Living in Dhaka"
+          },
+          "slug": {
+            "type": "string",
+            "example": "modern-luxury-living-in-dhaka"
+          },
+          "category": {
+            "type": "string",
+            "example": "Architecture"
+          },
+          "author": {
+            "type": "string",
+            "example": "Editorial Team"
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-06-15"
+          },
+          "image": {
+            "type": "string",
+            "example": "/uploads/blogs/luxury-living.jpg"
+          },
+          "metaTitle": {
+            "type": "string",
+            "example": "Modern Luxury Living"
+          },
+          "metaDescription": {
+            "type": "string",
+            "example": "Discover the premier architectural designs."
+          },
+          "excerpt": {
+            "type": "string",
+            "example": "An overview of modern luxury developments."
+          },
+          "description": {
+            "type": "string",
+            "example": "Full description of the article..."
+          },
+          "content": {
+            "type": "string",
+            "example": "<p>Complete article HTML/text content...</p>"
+          },
+          "comments": {
+            "type": "string",
+            "example": "0"
+          },
+          "readTime": {
+            "type": "string",
+            "example": "5 min read"
+          },
+          "keywords": {
+            "type": "string",
+            "example": "real estate, luxury, apartments"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "BlogResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "blog": {
+            "$ref": "#/components/schemas/Blog"
+          }
+        }
+      },
+      "BlogListResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "blogs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Blog"
+            }
+          }
+        }
+      },
+      "Slider": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "image",
+              "video"
+            ],
+            "example": "image"
+          },
+          "title": {
+            "type": "string",
+            "example": "Exclusive Penthouses"
+          },
+          "subtitle": {
+            "type": "string",
+            "example": "Experience breathtaking panoramic views"
+          },
+          "image": {
+            "type": "string",
+            "example": "/uploads/sliders/slider1.jpg"
+          },
+          "video": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "link": {
+            "type": "string",
+            "example": "/projects/penthouse-collection"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "SliderResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "slider": {
+            "$ref": "#/components/schemas/Slider"
+          }
+        }
+      },
+      "SliderListResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "sliders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Slider"
+            }
+          }
+        }
+      },
+      "VirtualTour": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "tag": {
+            "type": "string",
+            "example": "360 View"
+          },
+          "status": {
+            "type": "boolean",
+            "example": true
+          },
+          "title": {
+            "type": "string",
+            "example": "Gulshan Grandeur 3D Tour"
+          },
+          "description": {
+            "type": "string",
+            "example": "Immersive virtual walkthrough of master suites and duplex living."
+          },
+          "image": {
+            "type": "string",
+            "example": "/uploads/virtual-tours/tour1.jpg"
+          },
+          "btnLabel": {
+            "type": "string",
+            "example": "Start Tour"
+          },
+          "link": {
+            "type": "string",
+            "example": "https://my.matterport.com/show/?m=..."
+          },
+          "reverse": {
+            "type": "boolean",
+            "example": false
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "VirtualTourResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "virtualTour": {
+            "$ref": "#/components/schemas/VirtualTour"
+          }
+        }
+      },
+      "VirtualTourListResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "virtualTours": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VirtualTour"
+            }
+          }
+        }
+      },
+      "Review": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "Engr. Mahfuzur Rahman"
+          },
+          "role": {
+            "type": "string",
+            "example": "Proud Homeowner, Banani Elite"
+          },
+          "rating": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "example": 5
+          },
+          "videoUrl": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://youtube.com/watch?v=..."
+          },
+          "review": {
+            "type": "string",
+            "example": "The attention to craftsmanship and delivery before the committed deadline exceeded our expectations."
+          },
+          "date": {
+            "type": "string",
+            "example": "2026-05-10"
+          },
+          "project": {
+            "type": "string",
+            "example": "The Grand Residence"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ReviewResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "review": {
+            "$ref": "#/components/schemas/Review"
+          }
+        }
+      },
+      "ReviewListResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "reviews": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Review"
+            }
+          }
+        }
+      },
+      "Progress": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "image": {
+            "type": "string",
+            "example": "/uploads/progress/site_progress_1.jpg"
+          },
+          "context": {
+            "type": "string",
+            "example": "Roof casting completed for Tower B"
+          },
+          "link": {
+            "type": "string",
+            "example": "/projects/the-grand-residence"
+          },
+          "status": {
+            "type": "string",
+            "example": "In Progress"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ProgressResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "progress": {
+            "$ref": "#/components/schemas/Progress"
+          }
+        }
+      },
+      "ProgressListResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "progress": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Progress"
+            }
+          }
+        }
+      },
+      "Faq": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "category": {
+            "type": "string",
+            "example": "Buying & Financing"
+          },
+          "question": {
+            "type": "string",
+            "example": "What are the payment schedules for under-construction apartments?"
+          },
+          "answer": {
+            "type": "string",
+            "example": "Payments are linked to construction milestones with a 20% down payment."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "FaqListResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "faqs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Faq"
+            }
+          }
+        }
+      },
+      "AboutSetting": {
+        "type": "object",
+        "properties": {
+          "hero_image": {
+            "type": "string",
+            "example": "/uploads/about/hero.jpg"
+          },
+          "stats_clients": {
+            "type": "string",
+            "example": "2,500+"
+          },
+          "stats_rating": {
+            "type": "string",
+            "example": "4.9/5"
+          },
+          "stats_satisfaction": {
+            "type": "string",
+            "example": "99%"
+          },
+          "stats_projects": {
+            "type": "string",
+            "example": "45+"
+          }
+        }
+      },
+      "Partner": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "image_path": {
+            "type": "string",
+            "example": "/uploads/partners/partner1.png"
+          },
+          "order": {
+            "type": "integer",
+            "example": 1
+          }
+        }
+      },
+      "AboutSettingResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "about_setting": {
+            "$ref": "#/components/schemas/AboutSetting"
+          },
+          "partners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Partner"
+            }
+          }
+        }
+      },
+      "ContactCreateRequest": {
+        "type": "object",
+        "required": [
+          "name",
+          "email",
+          "message"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Rahim Chowdhury"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "rahim@example.com"
+          },
+          "phone": {
+            "type": "string",
+            "example": "+8801911002233"
+          },
+          "message": {
+            "type": "string",
+            "example": "Interested in booking a 3BHK duplex."
+          },
+          "subject": {
+            "type": "string",
+            "example": "Inquiry for Banani Project"
+          },
+          "property_id": {
+            "type": "string",
+            "example": "prop_12"
+          },
+          "property_name": {
+            "type": "string",
+            "example": "Banani Heights"
+          },
+          "source": {
+            "type": "string",
+            "example": "contact_page"
+          }
+        }
+      },
+      "ContactResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "Message sent successfully!"
+          }
+        }
+      },
+      "ProjectNotice": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "project_id": {
+            "type": "integer",
+            "example": 45
+          },
+          "title": {
+            "type": "string",
+            "example": "Electrical Fitting Inspection Notice"
+          },
+          "description": {
+            "type": "string",
+            "example": "All unit electrical fixtures are currently undergoing final testing."
+          },
+          "image": {
+            "type": "string",
+            "nullable": true,
+            "example": "/uploads/notices/inspect.jpg"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ProjectNoticeListResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "notices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectNotice"
+            }
+          }
+        }
+      },
+      "WishlistAddRequest": {
+        "type": "object",
+        "required": [
+          "propertyId"
+        ],
+        "properties": {
+          "propertyId": {
+            "type": "string",
+            "example": "prop_102"
+          }
+        }
+      },
+      "WishlistResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "Property added to wishlist."
+          },
+          "wishlist": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "example": 1
+                },
+                "user_id": {
+                  "type": "string",
+                  "example": "usr_123"
+                },
+                "property_id": {
+                  "type": "string",
+                  "example": "prop_102"
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          }
+        }
+      },
+      "UserFlatsResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "flats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "property_id": {
+                  "type": "string",
+                  "example": "prop_45"
+                },
+                "property_name": {
+                  "type": "string",
+                  "example": "The Grand Residence"
+                },
+                "flat_no": {
+                  "type": "string",
+                  "example": "A-4"
+                },
+                "floor": {
+                  "type": "string",
+                  "example": "4th Floor"
+                },
+                "size_sqft": {
+                  "type": "number",
+                  "example": 2450
+                }
+              }
+            }
+          }
+        }
+      },
+      "UserReferralDetailsResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "referral_code": {
+            "type": "string",
+            "example": "REF-TPHL-9921"
+          },
+          "balance": {
+            "type": "number",
+            "example": 25000
+          },
+          "transactions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "example": 1
+                },
+                "amount": {
+                  "type": "number",
+                  "example": 5000
+                },
+                "status": {
+                  "type": "string",
+                  "example": "completed"
+                },
+                "message": {
+                  "type": "string",
+                  "example": "Referral reward for unit A-4"
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ClientPaymentInfoResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "client_info": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "example": "Anwar Hossain"
+              },
+              "phone": {
+                "type": "string",
+                "example": "+8801700112233"
+              },
+              "email": {
+                "type": "string",
+                "example": "anwar@example.com"
+              },
+              "flat_number": {
+                "type": "string",
+                "example": "C-2"
+              },
+              "property_name": {
+                "type": "string",
+                "example": "D Premium Horizon"
+              }
+            }
+          },
+          "payment_ledger": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "installment_name": {
+                  "type": "string",
+                  "example": "Booking Money"
+                },
+                "due_date": {
+                  "type": "string",
+                  "example": "2026-01-15"
+                },
+                "due_amount": {
+                  "type": "number",
+                  "example": 500000
+                },
+                "paid_amount": {
+                  "type": "number",
+                  "example": 500000
+                },
+                "status": {
+                  "type": "string",
+                  "example": "Paid"
+                }
+              }
+            }
+          },
+          "total_payable": {
+            "type": "number",
+            "example": 15000000
+          },
+          "total_paid": {
+            "type": "number",
+            "example": 5000000
+          },
+          "outstanding_balance": {
+            "type": "number",
+            "example": 10000000
+          }
+        }
+      },
+      "ProjectExpensesResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "project_name": {
+            "type": "string",
+            "example": "D Premium Horizon"
+          },
+          "expenses_summary": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "category": {
+                  "type": "string",
+                  "example": "Civil & Foundation"
+                },
+                "allocated_budget": {
+                  "type": "number",
+                  "example": 45000000
+                },
+                "spent_amount": {
+                  "type": "number",
+                  "example": 38000000
+                },
+                "completion_percentage": {
+                  "type": "number",
+                  "example": 85
+                }
+              }
+            }
+          }
+        }
+      },
+      "ConstructionProgressListResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "construction_progress": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "property_id": {
+                  "type": "string",
+                  "example": "prop_01"
+                },
+                "overall_progress": {
+                  "type": "number",
+                  "example": 68.5
+                },
+                "work_category_progress": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "category_name": {
+                        "type": "string",
+                        "example": "Piling & Substructure"
+                      },
+                      "progress_percent": {
+                        "type": "number",
+                        "example": 100
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "ConstructionProgressSingleResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "property_id": {
+                "type": "string",
+                "example": "prop_01"
+              },
+              "project_name": {
+                "type": "string",
+                "example": "Gulshan Prime"
+              },
+              "overall_progress": {
+                "type": "number",
+                "example": 72
+              },
+              "work_category_progress": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              "live_cameras": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "camera_name": {
+                      "type": "string",
+                      "example": "Tower A Live Cam"
+                    },
+                    "stream_url": {
+                      "type": "string",
+                      "example": "https://stream.dpremiumhomes.com/cam1"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Notification": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "type": {
+            "type": "string",
+            "example": "project_update"
+          },
+          "title": {
+            "type": "string",
+            "example": "Structural Milestone Reached"
+          },
+          "message": {
+            "type": "string",
+            "example": "Slab casting for the 14th floor has been successfully completed."
+          },
+          "image": {
+            "type": "string",
+            "nullable": true,
+            "example": "/uploads/notices/slab14.jpg"
+          },
+          "link": {
+            "type": "string",
+            "nullable": true,
+            "example": "/projects/the-grand-residence"
+          },
+          "requires_auth": {
+            "type": "boolean",
+            "example": false
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "NotificationListResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "notifications": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Notification"
+            }
+          }
+        }
+      },
+      "ClientFeedbackSubmitRequest": {
+        "type": "object",
+        "required": [
+          "behaviour_attitude",
+          "professionalism_courtesy",
+          "response_time_speed",
+          "office_environment",
+          "overall_experience"
+        ],
+        "properties": {
+          "behaviour_attitude": {
+            "type": "string",
+            "enum": [
+              "excellent",
+              "good",
+              "average",
+              "poor"
+            ],
+            "description": "Rating for behaviour & attitude (alias: behaviourAttitude). Case-insensitive (server trims and lowercases input).",
+            "example": "excellent"
+          },
+          "professionalism_courtesy": {
+            "type": "string",
+            "enum": [
+              "excellent",
+              "good",
+              "average",
+              "poor"
+            ],
+            "description": "Rating for professionalism & courtesy (alias: professionalismCourtesy). Case-insensitive (server trims and lowercases input).",
+            "example": "good"
+          },
+          "response_time_speed": {
+            "type": "string",
+            "enum": [
+              "excellent",
+              "good",
+              "average",
+              "poor"
+            ],
+            "description": "Rating for response time & speed (alias: responseTimeSpeed). Case-insensitive (server trims and lowercases input).",
+            "example": "average"
+          },
+          "office_environment": {
+            "type": "string",
+            "enum": [
+              "excellent",
+              "good",
+              "average",
+              "poor"
+            ],
+            "description": "Rating for office environment (alias: officeEnvironment). Case-insensitive (server trims and lowercases input).",
+            "example": "excellent"
+          },
+          "overall_experience": {
+            "type": "string",
+            "enum": [
+              "excellent",
+              "good",
+              "average",
+              "poor"
+            ],
+            "description": "Rating for overall experience (alias: overallExperience). Case-insensitive (server trims and lowercases input).",
+            "example": "good"
+          },
+          "full_name": {
+            "type": "string",
+            "maxLength": 150,
+            "nullable": true,
+            "description": "Optional full name (alias: fullName). Stored as NULL when empty.",
+            "example": "Optional Name"
+          },
+          "mobile_number": {
+            "type": "string",
+            "maxLength": 30,
+            "nullable": true,
+            "description": "Optional mobile number (aliases: mobileNumber, phone). Stored as NULL when empty.",
+            "example": "01XXXXXXXXX"
+          },
+          "comments": {
+            "type": "string",
+            "nullable": true,
+            "description": "Optional comments or suggestions (aliases: suggestions, comment). Stored as NULL when empty.",
+            "example": "Optional comments or suggestions"
+          },
+          "may_contact": {
+            "type": "boolean",
+            "default": false,
+            "description": "Optional contact permission (aliases: mayContact, contact_permission). Defaults to false (0). Values true, 1, \"1\", \"true\", \"yes\" are saved as 1; all other values (false, 0, \"no\", or omitted) are saved as 0.",
+            "example": true
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 50,
+            "default": "qr_web",
+            "description": "Optional submission source identifier. Defaults to \"qr_web\".",
+            "example": "qr_web"
+          }
+        }
+      },
+      "ClientFeedbackSubmitResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "id",
+          "message"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "id": {
+            "type": "integer",
+            "description": "Newly inserted client_feedbacks.id.",
+            "example": 123
+          },
+          "message": {
+            "type": "string",
+            "example": "Thank you! Your feedback has been received."
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/about-settings": {
+      "get": {
+        "tags": [
+          "About Settings"
+        ],
+        "summary": "Index",
+        "operationId": "get_about_settings",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AboutSettingResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, if returned by this endpoint."
+          },
+          "401": {
+            "description": "Unauthenticated or invalid credentials, if applicable."
+          },
+          "422": {
+            "description": "Validation error, if applicable."
+          },
+          "500": {
+            "description": "Server error, if returned by the API."
+          }
+        }
+      }
+    },
+    "/account-delete-request.php": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Execute this endpoint",
+        "operationId": "post_account_delete_request_php",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Delete request submitted."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, if returned by this endpoint."
+          },
+          "401": {
+            "description": "Unauthenticated or invalid credentials, if applicable."
+          },
+          "422": {
+            "description": "Validation error, if applicable."
+          },
+          "500": {
+            "description": "Server error, if returned by the API."
+          }
+        },
+        "requestBody": {
+          "description": "JSON payload",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "user_id"
+                ],
+                "properties": {
+                  "user_id": {
+                    "type": "string",
+                    "example": "usr_123"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "example": "No longer required"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/all-projects": {
+      "get": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Get all projects with filtering",
+        "description": "Retrieve all projects with optional filtering by search keyword, location, price, and sale status.",
+        "operationId": "getAllProjectsFiltered",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Keyword search across project name and location",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "location",
+            "in": "query",
+            "required": false,
+            "description": "Filter projects by location (e.g. Bashundhara Residential Area)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "price",
+            "in": "query",
+            "required": false,
+            "description": "Filter projects by price range",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Filter projects by sale status (e.g. On Sale, Handover, Upcoming)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Projects retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Projects retrieved successfully"
+                    },
+                    "total_count": {
+                      "type": "integer",
+                      "example": 76
+                    },
+                    "filters_applied": {
+                      "type": "object",
+                      "properties": {
+                        "search": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "location": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "price": {
+                          "type": "string",
+                          "nullable": true
+                        },
+                        "status": {
+                          "type": "string",
+                          "nullable": true
+                        }
+                      }
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer",
+                            "example": 76
+                          },
+                          "project_name": {
+                            "type": "string",
+                            "example": "The Premium Symphony Of Life"
+                          },
+                          "name": {
+                            "type": "string",
+                            "example": "The Premium Symphony Of Life"
+                          },
+                          "slug": {
+                            "type": "string",
+                            "example": "the-premium-symphony-of-life"
+                          },
+                          "location": {
+                            "type": "string",
+                            "example": "Bashundhara Residential Area"
+                          },
+                          "image": {
+                            "type": "string",
+                            "example": "https://thepremiumhomesltd.com/TPHL-ERP/public/uploads/projects/projects_6acc6debc802b.jpg"
+                          },
+                          "image_link": {
+                            "type": "string",
+                            "example": "https://thepremiumhomesltd.com/TPHL-ERP/public/uploads/projects/projects_6acc6debc802b.jpg"
+                          },
+                          "price": {
+                            "type": "string",
+                            "example": "1 Crore - 2 Crore BDT"
+                          },
+                          "price_range": {
+                            "type": "string",
+                            "example": "1 Crore - 2 Crore BDT"
+                          },
+                          "expected_handover_date": {
+                            "type": "string",
+                            "example": "To be announced"
+                          },
+                          "handover_date": {
+                            "type": "string",
+                            "example": "To be announced"
+                          },
+                          "total_completion_percentage": {
+                            "type": "string",
+                            "example": "0%"
+                          },
+                          "total_progress": {
+                            "type": "string",
+                            "example": "0%"
+                          },
+                          "total_progress_numeric": {
+                            "type": "number",
+                            "example": 0
+                          },
+                          "project_sale_status": {
+                            "type": "string",
+                            "example": "On Sale"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auctions": {
+      "get": {
+        "tags": [
+          "Auctions"
+        ],
+        "summary": "List auctions grouped by hot, live, upcoming, and completed",
+        "operationId": "listAuctions",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuctionListResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Auctions"
+        ],
+        "summary": "Create an auction",
+        "operationId": "createAuction",
+        "responses": {
+          "201": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuctionCreateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuctionCreateRequest"
+              }
+            }
+          }
+        },
+        "description": "starting_bid must be greater than or equal to paid_amount. duration_days must be between 1 and 90. start_date determines whether the auction starts as active or pending."
+      }
+    },
+    "/auctions/history": {
+      "get": {
+        "tags": [
+          "Auctions"
+        ],
+        "summary": "Get completed auction history with winners and runners-up",
+        "operationId": "getAuctionHistory",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuctionHistoryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auctions/{id}": {
+      "get": {
+        "tags": [
+          "Auctions"
+        ],
+        "summary": "Get an auction and its bid history",
+        "operationId": "getAuctionById",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuctionByIdResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Auction ID is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Auctions"
+        ],
+        "summary": "Update a pending auction",
+        "operationId": "updateAuction",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuctionSingleResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The auction belongs to another user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation or business-rule error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuctionUpdateRequest"
+              }
+            }
+          }
+        },
+        "description": "Only the owner can update an auction while its status is pending. The path id is used as auction_id."
+      }
+    },
+    "/auctions/{id}/bids": {
+      "post": {
+        "tags": [
+          "Auctions"
+        ],
+        "summary": "Place a bid on an auction",
+        "operationId": "placeBid",
+        "responses": {
+          "201": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BidResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation or business-rule error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceBidRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auctions/{id}/cancel": {
+      "put": {
+        "tags": [
+          "Auctions"
+        ],
+        "summary": "Cancel an auction",
+        "operationId": "cancelAuction",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The auction belongs to another user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation or business-rule error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuctionCancelRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/blogs": {
+      "get": {
+        "tags": [
+          "Blogs"
+        ],
+        "summary": "Index",
+        "operationId": "get_blogs",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, if returned by this endpoint."
+          },
+          "401": {
+            "description": "Unauthenticated or invalid credentials, if applicable."
+          },
+          "422": {
+            "description": "Validation error, if applicable."
+          },
+          "500": {
+            "description": "Server error, if returned by the API."
+          }
+        }
+      }
+    },
+    "/blogs/{blog}": {
+      "get": {
+        "tags": [
+          "Blogs"
+        ],
+        "summary": "Show",
+        "operationId": "get_blogs_blog",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlogResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, if returned by this endpoint."
+          },
+          "401": {
+            "description": "Unauthenticated or invalid credentials, if applicable."
+          },
+          "422": {
+            "description": "Validation error, if applicable."
+          },
+          "500": {
+            "description": "Server error, if returned by the API."
+          }
+        },
+        "parameters": [
+          {
+            "name": "blog",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/cameras": {
+      "get": {
+        "tags": [
+          "Cameras"
+        ],
+        "summary": "Get all live CCTV cameras",
+        "description": "Retrieve all live HLS streaming camera links for construction project sites.",
+        "operationId": "getAllCameras",
+        "responses": {
+          "200": {
+            "description": "Live CCTV cameras retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "total": {
+                      "type": "integer",
+                      "example": 69
+                    },
+                    "cameras": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer",
+                            "example": 49
+                          },
+                          "project_id": {
+                            "type": "integer",
+                            "example": 50
+                          },
+                          "project_name": {
+                            "type": "string",
+                            "example": "The Noble Court"
+                          },
+                          "location": {
+                            "type": "string",
+                            "example": "Ashulia Model Town"
+                          },
+                          "camera_name": {
+                            "type": "string",
+                            "example": "The Noble Court - Cam 1"
+                          },
+                          "camera_link": {
+                            "type": "string",
+                            "example": "https://tphlcamera.xyz/hls/8b470b35-b150-477c-b4cb-61b8ece75b22/index.m3u8"
+                          },
+                          "status": {
+                            "type": "string",
+                            "example": "active"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/client-reviews": {
+      "get": {
+        "tags": [
+          "Reviews"
+        ],
+        "summary": "Get client video reviews and testimonials",
+        "description": "Retrieve verified video reviews and testimonials from clients.",
+        "operationId": "getClientReviews",
+        "responses": {
+          "200": {
+            "description": "Client reviews retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer",
+                            "example": 1
+                          },
+                          "client_name": {
+                            "type": "string",
+                            "example": "Rj Kibria"
+                          },
+                          "profession": {
+                            "type": "string",
+                            "example": "Business Owner"
+                          },
+                          "video_title": {
+                            "type": "string",
+                            "example": "The professionalism and transparency throughout the entire process was impressive."
+                          },
+                          "video_link": {
+                            "type": "string",
+                            "example": "https://www.youtube.com/embed/qM5_UKR-vzk"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/construction-progress": {
+      "get": {
+        "tags": [
+          "Construction"
+        ],
+        "summary": "Index",
+        "operationId": "get_construction_progress",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConstructionProgressListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, if returned by this endpoint."
+          },
+          "401": {
+            "description": "Unauthenticated or invalid credentials, if applicable."
+          },
+          "422": {
+            "description": "Validation error, if applicable."
+          },
+          "500": {
+            "description": "Server error, if returned by the API."
+          }
+        }
+      }
+    },
+    "/construction-progress/{id}": {
+      "get": {
+        "tags": [
+          "Construction"
+        ],
+        "summary": "Show",
+        "operationId": "get_construction_progress_id",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConstructionProgressSingleResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, if returned by this endpoint."
+          },
+          "401": {
+            "description": "Unauthenticated or invalid credentials, if applicable."
+          },
+          "422": {
+            "description": "Validation error, if applicable."
+          },
+          "500": {
+            "description": "Server error, if returned by the API."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/constructions/projects-progress": {
+      "get": {
+        "tags": [
+          "Construction"
+        ],
+        "summary": "Get All Projects Progress",
+        "operationId": "get_constructions_projects_progress",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, if returned by this endpoint."
+          },
+          "401": {
+            "description": "Unauthenticated or invalid credentials, if applicable."
+          },
+          "422": {
+            "description": "Validation error, if applicable."
+          },
+          "500": {
+            "description": "Server error, if returned by the API."
+          }
+        }
+      }
+    },
+    "/constructions/projects-progress/{slug}": {
+      "get": {
+        "tags": [
+          "Construction"
+        ],
+        "summary": "Get Single Project Progress",
+        "operationId": "get_constructions_projects_progress_slug",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, if returned by this endpoint."
+          },
+          "401": {
+            "description": "Unauthenticated or invalid credentials, if applicable."
+          },
+          "422": {
+            "description": "Validation error, if applicable."
+          },
+          "500": {
+            "description": "Server error, if returned by the API."
+          }
+        },
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/contacts": {
+      "post": {
+        "tags": [
+          "Contacts"
+        ],
+        "summary": "Handle Contact",
+        "operationId": "post_contacts",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, if returned by this endpoint."
+          },
+          "401": {
+            "description": "Unauthenticated or invalid credentials, if applicable."
+          },
+          "422": {
+            "description": "Validation error, if applicable."
+          },
+          "500": {
+            "description": "Server error, if returned by the API."
+          }
+        },
+        "requestBody": {
+          "description": "JSON payload",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactCreateRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/faqs": {
+      "get": {
+        "tags": [
+          "FAQs"
+        ],
+        "summary": "Index",
+        "operationId": "get_faqs",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaqListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, if returned by this endpoint."
+          },
+          "401": {
+            "description": "Unauthenticated or invalid credentials, if applicable."
+          },
+          "422": {
+            "description": "Validation error, if applicable."
+          },
+          "500": {
+            "description": "Server error, if returned by the API."
+          }
+        }
+      }
+    },
+    "/login": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Authenticate User",
+        "operationId": "post_login",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserLoginResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, if returned by this endpoint."
+          },
+          "401": {
+            "description": "Unauthenticated or invalid credentials, if applicable."
+          },
+          "422": {
+            "description": "Validation error, if applicable."
+          },
+          "500": {
+            "description": "Server error, if returned by the API."
+          }
+        },
+        "requestBody": {
+          "description": "JSON payload",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserLoginRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/notifications": {
+      "get": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Index",
+        "operationId": "get_notifications",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, if returned by this endpoint."
+          },
+          "401": {
+            "description": "Unauthenticated or invalid credentials, if applicable."
+          },
+          "422": {
+            "description": "Validation error, if applicable."
+          },
+          "500": {
+            "description": "Server error, if returned by the API."
+          }
+        }
+      }
+    },
+    "/progress": {
+      "get": {
+        "tags": [
+          "Progress"
+        ],
+        "summary": "Index",
+        "operationId": "get_progress",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgressListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, if returned by this endpoint."
+          },
+          "401": {
+            "description": "Unauthenticated or invalid credentials, if applicable."
+          },
+          "422": {
+            "description": "Validation error, if applicable."
+          },
+          "500": {
+            "description": "Server error, if returned by the API."
+          }
+        }
+      }
+    },
+    "/progress/{progress}": {
+      "get": {
+        "tags": [
+          "Progress"
+        ],
+        "summary": "Show",
+        "operationId": "get_progress_progress",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgressResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, if returned by this endpoint."
+          },
+          "401": {
+            "description": "Unauthenticated or invalid credentials, if applicable."
+          },
+          "422": {
+            "description": "Validation error, if applicable."
+          },
+          "500": {
+            "description": "Server error, if returned by the API."
+          }
+        },
+        "parameters": [
+          {
+            "name": "progress",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/project-expenses": {
+      "get": {
+        "tags": [
+          "Payments"
+        ],
+        "summary": "Get Project Expenses",
+        "operationId": "get_project_expenses",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectExpensesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, if returned by this endpoint."
+          },
+          "401": {
+            "description": "Unauthenticated or invalid credentials, if applicable."
+          },
+          "422": {
+            "description": "Validation error, if applicable."
+          },
+          "500": {
+            "description": "Server error, if returned by the API."
+          }
+        }
+      }
+    },
+    "/project-notices/{id}/reaction": {
+      "post": {
+        "tags": [
+          "Project Notices"
+        ],
+        "summary": "React to a project notice (Like, Love, Clap)",
+        "description": "Allows a user (registered user or onboard client) to add, change, or remove a reaction on a project notice. If the same reaction is sent again, it is removed (toggled off).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Project Notice ID",
+            "schema": {
+              "type": "integer",
+              "example": 12
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "user_id",
+                  "reaction_type"
+                ],
+                "properties": {
+                  "user_id": {
+                    "type": "string",
+                    "description": "User UUID for regular user or ID for onboard client",
+                    "example": "c4ca4238-a0b9-2382-9dcc-509a6f75849b"
+                  },
+                  "reaction_type": {
+                    "type": "string",
+                    "enum": [
+                      "like",
+                      "love",
+                      "clap"
+                    ],
+                    "description": "The type of reaction",
+                    "example": "like"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Reaction processed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "action": {
+                      "type": "string",
+                      "enum": [
+                        "added",
+                        "changed",
+                        "removed"
+                      ],
+                      "example": "added"
+                    },
+                    "user_reaction": {
+                      "type": "string",
+                      "nullable": true,
+                      "enum": [
+                        "like",
+                        "love",
+                        "clap",
+                        null
+                      ],
+                      "example": "like"
+                    },
+                    "counts": {
+                      "type": "object",
+                      "properties": {
+                        "likes_count": {
+                          "type": "integer",
+                          "example": 5
+                        },
+                        "loves_count": {
+                          "type": "integer",
+                          "example": 2
+                        },
+                        "claps_count": {
+                          "type": "integer",
+                          "example": 1
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Notice not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Notice not found"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error (invalid reaction_type or missing fields)"
+          }
+        }
+      }
+    },
+    "/project-notices/{id}/view": {
+      "post": {
+        "tags": [
+          "Project Notices"
+        ],
+        "summary": "Record a view on a project notice",
+        "description": "Records a unique view for a project notice based on user ID or IP address. Duplicate views from the same user or IP will not increment the counter.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Project Notice ID",
+            "schema": {
+              "type": "integer",
+              "example": 12
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userId": {
+                    "type": "string",
+                    "nullable": true,
+                    "description": "User UUID or Onboard ID (optional, IP is used if omitted)",
+                    "example": "c4ca4238-a0b9-2382-9dcc-509a6f75849b"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "View recorded successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "views_count": {
+                      "type": "integer",
+                      "example": 25
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Notice not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": false
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Notice not found"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/projects": {
+      "get": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Get all projects",
+        "operationId": "getProjects",
+        "responses": {
+          "200": {
+            "description": "Project list returned. If the upstream ERP cannot provide projects, the controller can return an empty list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectListResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Project loading failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Returns projects from the ERP API, excluding entries where is_common is 1. Results are priority-sorted by the controller."
+      }
+    },
+    "/projects/get-property-by-id": {
+      "get": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Get property by ID",
+        "operationId": "getPropertyById",
+        "responses": {
+          "200": {
+            "description": "Property details returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropertyByIdResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Property ID was not specified. The current controller returns this error payload; its HTTP status may still be 200.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Property not found. The current controller returns this error payload; its HTTP status may still be 200.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Failed to connect to the ERP API.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Looks up a property by numeric ID. The controller requires the id query parameter.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "description": "Property ID.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "example": 123
+            }
+          }
+        ]
+      }
+    },
+    "/projects/{projectId}/notices": {
+      "get": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Index",
+        "operationId": "get_projects_projectId_notices",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectNoticeListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, if returned by this endpoint."
+          },
+          "401": {
+            "description": "Unauthenticated or invalid credentials, if applicable."
+          },
+          "422": {
+            "description": "Validation error, if applicable."
+          },
+          "500": {
+            "description": "Server error, if returned by the API."
+          }
+        },
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/projects/{slug}": {
+      "get": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Get project by slug",
+        "operationId": "getProjectBySlug",
+        "responses": {
+          "200": {
+            "description": "Project details returned.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectSlugResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found. The current controller returns this error payload; its HTTP status may still be 200.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "An upstream ERP/API request may fail; the controller logs the exception and then attempts a fallback lookup."
+          }
+        },
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "description": "Project slug.",
+            "schema": {
+              "type": "string",
+              "example": "the-premium-royal-city"
+            }
+          }
+        ],
+        "description": "Returns formatted project details, including location, community, images, specifications, amenities, and units."
+      }
+    },
+    "/register": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Register a user and send an email OTP",
+        "operationId": "registerUser",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegisterResponse"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Registration successful.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegisterResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          }
+        },
+        "description": "Requires name, email, phone, and password (minimum 8 characters). purposes is optional. OTP expires after 10 minutes."
+      }
+    },
+    "/resend-otp": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Resend email verification OTP",
+        "operationId": "resendEmailOtp",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "User not found or already verified.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Wait at least 60 seconds before requesting another code.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                }
+              }
+            }
+          }
+        },
+        "description": "Request body: JSON { email }. The resend endpoint enforces a 60-second cooldown; the new OTP expires after 10 minutes.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResendOtpRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reviews": {
+      "get": {
+        "tags": [
+          "Reviews"
+        ],
+        "summary": "Index",
+        "operationId": "get_reviews",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, if returned by this endpoint."
+          },
+          "401": {
+            "description": "Unauthenticated or invalid credentials, if applicable."
+          },
+          "422": {
+            "description": "Validation error, if applicable."
+          },
+          "500": {
+            "description": "Server error, if returned by the API."
+          }
+        }
+      }
+    },
+    "/reviews/{review}": {
+      "get": {
+        "tags": [
+          "Reviews"
+        ],
+        "summary": "Show",
+        "operationId": "get_reviews_review",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, if returned by this endpoint."
+          },
+          "401": {
+            "description": "Unauthenticated or invalid credentials, if applicable."
+          },
+          "422": {
+            "description": "Validation error, if applicable."
+          },
+          "500": {
+            "description": "Server error, if returned by the API."
+          }
+        },
+        "parameters": [
+          {
+            "name": "review",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/single-project": {
+      "get": {
+        "tags": [
+          "Projects"
+        ],
+        "summary": "Get single project details by ID",
+        "description": "Retrieve full details of a specific project including pricing, specifications, amenities, gallery images, and units using project ID.",
+        "operationId": "getSingleProjectById",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "description": "Project ID",
+            "schema": {
+              "type": "integer",
+              "example": 60
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Single project retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Project retrieved successfully"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "example": 60
+                        },
+                        "name": {
+                          "type": "string",
+                          "example": "The Premium Grandeur"
+                        },
+                        "project_name": {
+                          "type": "string",
+                          "example": "The Premium Grandeur"
+                        },
+                        "slug": {
+                          "type": "string",
+                          "example": "the-premium-grandeur"
+                        },
+                        "location": {
+                          "type": "string",
+                          "example": "Gulshan 2, Dhaka"
+                        },
+                        "project_map_location": {
+                          "type": "string"
+                        },
+                        "price": {
+                          "type": "string",
+                          "example": "2.5 Crore BDT"
+                        },
+                        "price_range": {
+                          "type": "string",
+                          "example": "2.5 - 3.5 Crore BDT"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "short_description": {
+                          "type": "string"
+                        },
+                        "image": {
+                          "type": "string"
+                        },
+                        "expected_handover_date": {
+                          "type": "string"
+                        },
+                        "project_sale_status": {
+                          "type": "string",
+                          "example": "On Sale"
+                        },
+                        "construction_progress_percentage_total": {
+                          "type": "string",
+                          "example": "45%"
+                        },
+                        "amenities_list": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "units": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          }
+                        },
+                        "gallery_images": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "nearby_locations": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sliders": {
+      "get": {
+        "tags": [
+          "Sliders"
+        ],
+        "summary": "Index",
+        "operationId": "get_sliders",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SliderListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, if returned by this endpoint."
+          },
+          "401": {
+            "description": "Unauthenticated or invalid credentials, if applicable."
+          },
+          "422": {
+            "description": "Validation error, if applicable."
+          },
+          "500": {
+            "description": "Server error, if returned by the API."
+          }
+        }
+      }
+    },
+    "/sliders/{slider}": {
+      "get": {
+        "tags": [
+          "Sliders"
+        ],
+        "summary": "Show",
+        "operationId": "get_sliders_slider",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SliderResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, if returned by this endpoint."
+          },
+          "401": {
+            "description": "Unauthenticated or invalid credentials, if applicable."
+          },
+          "422": {
+            "description": "Validation error, if applicable."
+          },
+          "500": {
+            "description": "Server error, if returned by the API."
+          }
+        },
+        "parameters": [
+          {
+            "name": "slider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/update-user-data": {
+      "post": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "User Profile Update",
+        "description": "Updates client/user profile information including name, phone, email, address, lead_image, and handles optional avatar/image file upload forwarding to ERP.",
+        "operationId": "post_update_user_data",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": false,
+            "description": "User or Lead ID to update",
+            "schema": {
+              "type": "integer",
+              "example": 15362
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "User profile payload. Supports JSON as well as multipart/form-data for image uploads.",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "user_id": {
+                    "type": "integer",
+                    "example": 15362
+                  },
+                  "name": {
+                    "type": "string",
+                    "example": "Md Sumon Ahmed"
+                  },
+                  "phone": {
+                    "type": "string",
+                    "example": "971566464287"
+                  },
+                  "email": {
+                    "type": "string",
+                    "example": "user@example.com"
+                  },
+                  "address": {
+                    "type": "string",
+                    "example": "Dubai, UAE"
+                  },
+                  "lead_image": {
+                    "type": "string",
+                    "example": ""
+                  },
+                  "image": {
+                    "type": "string",
+                    "example": "https://thepremiumhomesltd.com/public/assets/images/avatar/avatar.png"
+                  }
+                }
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "user_id": {
+                    "type": "integer",
+                    "example": 15362
+                  },
+                  "name": {
+                    "type": "string",
+                    "example": "Md Sumon Ahmed"
+                  },
+                  "phone": {
+                    "type": "string",
+                    "example": "971566464287"
+                  },
+                  "email": {
+                    "type": "string",
+                    "example": "user@example.com"
+                  },
+                  "address": {
+                    "type": "string",
+                    "example": "Dubai, UAE"
+                  },
+                  "lead_image": {
+                    "type": "string",
+                    "example": ""
+                  },
+                  "image": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Image file to upload"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Client data updated successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Client data updated successfully."
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "user_id": {
+                          "type": "integer",
+                          "example": 15362
+                        },
+                        "lead_id": {
+                          "type": "integer",
+                          "example": 15362
+                        },
+                        "name": {
+                          "type": "string",
+                          "example": "Md Sumon Ahmed"
+                        },
+                        "phone": {
+                          "type": "string",
+                          "example": "971566464287"
+                        },
+                        "email": {
+                          "type": "string",
+                          "example": ""
+                        },
+                        "address": {
+                          "type": "string",
+                          "example": ""
+                        },
+                        "lead_image": {
+                          "type": "string",
+                          "example": ""
+                        },
+                        "image": {
+                          "type": "string",
+                          "example": "https://thepremiumhomesltd.com/public/assets/images/avatar/avatar.png"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, if returned by this endpoint."
+          },
+          "401": {
+            "description": "Unauthenticated or invalid credentials, if applicable."
+          },
+          "422": {
+            "description": "Validation error, if applicable."
+          },
+          "500": {
+            "description": "Server error, if returned by the API."
+          }
+        }
+      }
+    },
+    "/user-payment-info": {
+      "get": {
+        "tags": [
+          "Payments"
+        ],
+        "summary": "Get Client Payment Info",
+        "operationId": "get_user_payment_info",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientPaymentInfoResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, if returned by this endpoint."
+          },
+          "401": {
+            "description": "Unauthenticated or invalid credentials, if applicable."
+          },
+          "422": {
+            "description": "Validation error, if applicable."
+          },
+          "500": {
+            "description": "Server error, if returned by the API."
+          }
+        }
+      }
+    },
+    "/user-payments": {
+      "get": {
+        "tags": [
+          "Payments"
+        ],
+        "summary": "Get User Payment History & Flat Details",
+        "description": "Fetches complete payment history, overall financial summary, booked properties, EMI breakdown, and payment transaction logs for a client by lead_id.",
+        "operationId": "get_user_payments",
+        "parameters": [
+          {
+            "name": "lead_id",
+            "in": "query",
+            "required": true,
+            "description": "Client lead ID",
+            "schema": {
+              "type": "integer",
+              "example": 33948
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payment history and flat details fetched successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Payment history and flat details fetched successfully."
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "client_info": {
+                          "type": "object",
+                          "properties": {
+                            "lead_id": {
+                              "type": "integer",
+                              "example": 33948
+                            },
+                            "client_name": {
+                              "type": "string",
+                              "example": "ASM Hasibul Hasan"
+                            },
+                            "phone": {
+                              "type": "string",
+                              "example": "01903641422"
+                            },
+                            "email": {
+                              "type": "string",
+                              "example": "nahida.sultana.sabiha01@gmail.com"
+                            },
+                            "company": {
+                              "type": "string",
+                              "example": ""
+                            },
+                            "designation": {
+                              "type": "string",
+                              "example": ""
+                            },
+                            "present_address": {
+                              "type": "string",
+                              "example": ""
+                            }
+                          }
+                        },
+                        "overall_summary": {
+                          "type": "object",
+                          "properties": {
+                            "total_properties": {
+                              "type": "integer",
+                              "example": 3
+                            },
+                            "total_price": {
+                              "type": "number",
+                              "example": 11510000
+                            },
+                            "total_discount": {
+                              "type": "number",
+                              "example": 0
+                            },
+                            "net_payable": {
+                              "type": "number",
+                              "example": 11510000
+                            },
+                            "total_paid": {
+                              "type": "number",
+                              "example": 4071243
+                            },
+                            "total_due": {
+                              "type": "number",
+                              "example": 7438757
+                            },
+                            "overall_paid_pct": {
+                              "type": "string",
+                              "example": "35.4%"
+                            }
+                          }
+                        },
+                        "properties": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "booking_id": {
+                                "type": "integer",
+                                "example": 2136
+                              },
+                              "booking_date": {
+                                "type": "string",
+                                "example": "2026-06-22"
+                              },
+                              "booking_status": {
+                                "type": "string",
+                                "example": "completed"
+                              },
+                              "flat_info": {
+                                "type": "object",
+                                "properties": {
+                                  "flat_id": {
+                                    "type": "integer",
+                                    "example": 3046
+                                  },
+                                  "flat_name": {
+                                    "type": "string",
+                                    "example": "9-A"
+                                  },
+                                  "floor_no": {
+                                    "type": "string",
+                                    "example": "9"
+                                  },
+                                  "size_sqft": {
+                                    "type": "number",
+                                    "example": 1600
+                                  },
+                                  "is_shop": {
+                                    "type": "boolean",
+                                    "example": false
+                                  },
+                                  "unit_type": {
+                                    "type": "string",
+                                    "example": "residential"
+                                  },
+                                  "project_id": {
+                                    "type": "integer",
+                                    "example": 21
+                                  },
+                                  "project_name": {
+                                    "type": "string",
+                                    "example": "The Premium Dream Palace"
+                                  },
+                                  "project_type": {
+                                    "type": "string",
+                                    "example": "B+G+9"
+                                  },
+                                  "project_location": {
+                                    "type": "string",
+                                    "example": "Ashulia Model Town"
+                                  },
+                                  "handover_date": {
+                                    "type": "string",
+                                    "example": "N/A"
+                                  }
+                                }
+                              },
+                              "financial_summary": {
+                                "type": "object",
+                                "properties": {
+                                  "total_price": {
+                                    "type": "number",
+                                    "example": 5130000
+                                  },
+                                  "agreement_value": {
+                                    "type": "number",
+                                    "example": 100039
+                                  },
+                                  "discount_amount": {
+                                    "type": "number",
+                                    "example": 0
+                                  },
+                                  "bulk_emi_discount": {
+                                    "type": "number",
+                                    "example": 0
+                                  },
+                                  "net_payable": {
+                                    "type": "number",
+                                    "example": 5130000
+                                  },
+                                  "total_paid": {
+                                    "type": "number",
+                                    "example": 2038987
+                                  },
+                                  "total_due": {
+                                    "type": "number",
+                                    "example": 3091013
+                                  },
+                                  "paid_percentage": {
+                                    "type": "string",
+                                    "example": "39.7%"
+                                  }
+                                }
+                              },
+                              "emi_info": {
+                                "type": "object",
+                                "properties": {
+                                  "total_emi_count": {
+                                    "type": "integer",
+                                    "example": 36
+                                  },
+                                  "completed_emi_count": {
+                                    "type": "integer",
+                                    "example": 5
+                                  },
+                                  "pending_emi_count": {
+                                    "type": "integer",
+                                    "example": 31
+                                  },
+                                  "per_emi_amount": {
+                                    "type": "number",
+                                    "example": 100277.78
+                                  },
+                                  "next_payment_date": {
+                                    "type": "string",
+                                    "example": "2026-10-08"
+                                  },
+                                  "next_payment_amount": {
+                                    "type": "number",
+                                    "example": 27872
+                                  }
+                                }
+                              },
+                              "payment_history": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "payment_id": {
+                                      "type": "integer",
+                                      "example": 12125
+                                    },
+                                    "receipt_no": {
+                                      "type": "string",
+                                      "nullable": true,
+                                      "example": "5472"
+                                    },
+                                    "payment_date": {
+                                      "type": "string",
+                                      "example": "2026-06-22"
+                                    },
+                                    "payment_type": {
+                                      "type": "string",
+                                      "example": "booking_money"
+                                    },
+                                    "payment_type_label": {
+                                      "type": "string",
+                                      "example": "Booking Money"
+                                    },
+                                    "amount": {
+                                      "type": "number",
+                                      "example": 100039
+                                    },
+                                    "payment_method": {
+                                      "type": "string",
+                                      "example": "Bank"
+                                    },
+                                    "bank_name": {
+                                      "type": "string",
+                                      "example": "BRAC-MD. Mainul Hasan Dulon"
+                                    },
+                                    "cheque_no": {
+                                      "type": "string",
+                                      "nullable": true,
+                                      "example": null
+                                    },
+                                    "emi_no": {
+                                      "type": "integer",
+                                      "nullable": true,
+                                      "example": null
+                                    },
+                                    "payment_status": {
+                                      "type": "string",
+                                      "example": "paid"
+                                    },
+                                    "verification_status": {
+                                      "type": "string",
+                                      "example": "verified"
+                                    },
+                                    "is_discount": {
+                                      "type": "boolean",
+                                      "example": false
+                                    },
+                                    "penalty_amount": {
+                                      "type": "number",
+                                      "example": 0
+                                    },
+                                    "penalty_paid": {
+                                      "type": "number",
+                                      "example": 0
+                                    },
+                                    "service_fee": {
+                                      "type": "number",
+                                      "example": 0
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "message": "Payment history and flat details fetched successfully.",
+                  "data": {
+                    "client_info": {
+                      "lead_id": 33948,
+                      "client_name": "ASM Hasibul Hasan",
+                      "phone": "01903641422",
+                      "email": "nahida.sultana.sabiha01@gmail.com",
+                      "company": "",
+                      "designation": "",
+                      "present_address": ""
+                    },
+                    "overall_summary": {
+                      "total_properties": 3,
+                      "total_price": 11510000,
+                      "total_discount": 0,
+                      "net_payable": 11510000,
+                      "total_paid": 4071243,
+                      "total_due": 7438757,
+                      "overall_paid_pct": "35.4%"
+                    },
+                    "properties": [
+                      {
+                        "booking_id": 2136,
+                        "booking_date": "2026-06-22",
+                        "booking_status": "completed",
+                        "flat_info": {
+                          "flat_id": 3046,
+                          "flat_name": "9-A",
+                          "floor_no": "9",
+                          "size_sqft": 1600,
+                          "is_shop": false,
+                          "unit_type": "residential",
+                          "project_id": 21,
+                          "project_name": "The Premium Dream Palace",
+                          "project_type": "B+G+9",
+                          "project_location": "Ashulia Model Town",
+                          "handover_date": "N/A"
+                        },
+                        "financial_summary": {
+                          "total_price": 5130000,
+                          "agreement_value": 100039,
+                          "discount_amount": 0,
+                          "bulk_emi_discount": 0,
+                          "net_payable": 5130000,
+                          "total_paid": 2038987,
+                          "total_due": 3091013,
+                          "paid_percentage": "39.7%"
+                        },
+                        "emi_info": {
+                          "total_emi_count": 36,
+                          "completed_emi_count": 5,
+                          "pending_emi_count": 31,
+                          "per_emi_amount": 100277.78,
+                          "next_payment_date": "2026-10-08",
+                          "next_payment_amount": 27872
+                        },
+                        "payment_history": [
+                          {
+                            "payment_id": 12125,
+                            "receipt_no": "5472",
+                            "payment_date": "2026-06-22",
+                            "payment_type": "booking_money",
+                            "payment_type_label": "Booking Money",
+                            "amount": 100039,
+                            "payment_method": "Bank",
+                            "bank_name": "BRAC-MD. Mainul Hasan Dulon",
+                            "cheque_no": null,
+                            "emi_no": null,
+                            "payment_status": "paid",
+                            "verification_status": "verified",
+                            "is_discount": false,
+                            "penalty_amount": 0,
+                            "penalty_paid": 0,
+                            "service_fee": 0
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, if returned by this endpoint."
+          },
+          "401": {
+            "description": "Unauthenticated or invalid credentials, if applicable."
+          },
+          "422": {
+            "description": "Validation error, if applicable."
+          },
+          "500": {
+            "description": "Server error, if returned by the API."
+          }
+        }
+      }
+    },
+    "/user-project-progress": {
+      "get": {
+        "tags": [
+          "Progress"
+        ],
+        "summary": "Get user project progress and payment details",
+        "description": "Retrieve real-time construction progress milestones, category-wise progress breakdown, payment summary, remaining due, and live camera feed links for a specific client.",
+        "operationId": "getUserProjectProgress",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "description": "Project ID",
+            "schema": {
+              "type": "integer",
+              "example": 31
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": true,
+            "description": "Client / User ID",
+            "schema": {
+              "type": "integer",
+              "example": 5535
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User project progress retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "User project progress retrieved successfully"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "project_id": {
+                          "type": "integer",
+                          "example": 31
+                        },
+                        "user_id": {
+                          "type": "integer",
+                          "example": 5535
+                        },
+                        "project_name": {
+                          "type": "string",
+                          "example": "The Premium Lake View"
+                        },
+                        "location": {
+                          "type": "string",
+                          "example": "Bashundhara R/A"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "short_description": {
+                          "type": "string"
+                        },
+                        "total_progress_completion_parcentage": {
+                          "type": "string",
+                          "example": "65%"
+                        },
+                        "total_progress": {
+                          "type": "string",
+                          "example": "65%"
+                        },
+                        "construction_progress_category_wise": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          }
+                        },
+                        "handover_date": {
+                          "type": "string",
+                          "example": "December 2026"
+                        },
+                        "total_value": {
+                          "type": "number",
+                          "example": 15000000
+                        },
+                        "total_value_formatted": {
+                          "type": "string",
+                          "example": "1.50 Crore BDT"
+                        },
+                        "total_paid": {
+                          "type": "number",
+                          "example": 9000000
+                        },
+                        "total_paid_formatted": {
+                          "type": "string",
+                          "example": "90.00 Lac BDT"
+                        },
+                        "paid_amount_percentage_of_100": {
+                          "type": "number",
+                          "example": 60
+                        },
+                        "remaining_due": {
+                          "type": "number",
+                          "example": 6000000
+                        },
+                        "remaining_due_formatted": {
+                          "type": "string",
+                          "example": "60.00 Lac BDT"
+                        },
+                        "next_payment_due": {
+                          "type": "number",
+                          "example": 500000
+                        },
+                        "next_payment_due_formatted": {
+                          "type": "string",
+                          "example": "5.00 Lac BDT"
+                        },
+                        "next_payment_date": {
+                          "type": "string",
+                          "example": "2026-11-15"
+                        },
+                        "live_camera_links": {
+                          "type": "array",
+                          "items": {
+                            "type": "object"
+                          }
+                        },
+                        "project_land_katha": {
+                          "type": "string"
+                        },
+                        "total_units": {
+                          "type": "integer"
+                        },
+                        "total_floors": {
+                          "type": "integer"
+                        },
+                        "parking_type": {
+                          "type": "string"
+                        },
+                        "developer_name": {
+                          "type": "string"
+                        },
+                        "brochure_link": {
+                          "type": "string"
+                        },
+                        "gallery_images": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{id}": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Get User By Id",
+        "operationId": "get_users_id",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "user": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, if returned by this endpoint."
+          },
+          "401": {
+            "description": "Unauthenticated or invalid credentials, if applicable."
+          },
+          "422": {
+            "description": "Validation error, if applicable."
+          },
+          "500": {
+            "description": "Server error, if returned by the API."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/users/{id}/auctions": {
+      "get": {
+        "tags": [
+          "Auctions"
+        ],
+        "summary": "Get active and pending auctions for a user",
+        "operationId": "getUserAuctions",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuctionUserListResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      }
+    },
+    "/users/{id}/flats": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Get User Flats",
+        "operationId": "get_users_id_flats",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserFlatsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, if returned by this endpoint."
+          },
+          "401": {
+            "description": "Unauthenticated or invalid credentials, if applicable."
+          },
+          "422": {
+            "description": "Validation error, if applicable."
+          },
+          "500": {
+            "description": "Server error, if returned by the API."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/users/{userId}/referral-details": {
+      "get": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Get Referral Details",
+        "operationId": "get_users_userId_referral_details",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserReferralDetailsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, if returned by this endpoint."
+          },
+          "401": {
+            "description": "Unauthenticated or invalid credentials, if applicable."
+          },
+          "422": {
+            "description": "Validation error, if applicable."
+          },
+          "500": {
+            "description": "Server error, if returned by the API."
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/users/{userId}/wishlist": {
+      "get": {
+        "tags": [
+          "Wishlist"
+        ],
+        "summary": "Index",
+        "operationId": "get_users_userId_wishlist",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WishlistResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, if returned by this endpoint."
+          },
+          "401": {
+            "description": "Unauthenticated or invalid credentials, if applicable."
+          },
+          "422": {
+            "description": "Validation error, if applicable."
+          },
+          "500": {
+            "description": "Server error, if returned by the API."
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Wishlist"
+        ],
+        "summary": "Store",
+        "operationId": "post_users_userId_wishlist",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WishlistResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, if returned by this endpoint."
+          },
+          "401": {
+            "description": "Unauthenticated or invalid credentials, if applicable."
+          },
+          "422": {
+            "description": "Validation error, if applicable."
+          },
+          "500": {
+            "description": "Server error, if returned by the API."
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "JSON payload",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WishlistAddRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/users/{userId}/wishlist/{propertyId}": {
+      "delete": {
+        "tags": [
+          "Wishlist"
+        ],
+        "summary": "Destroy",
+        "operationId": "delete_users_userId_wishlist_propertyId",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WishlistResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, if returned by this endpoint."
+          },
+          "401": {
+            "description": "Unauthenticated or invalid credentials, if applicable."
+          },
+          "422": {
+            "description": "Validation error, if applicable."
+          },
+          "500": {
+            "description": "Server error, if returned by the API."
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "propertyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/verify-otp": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Verify email OTP and issue an authentication token",
+        "operationId": "verifyEmailOtp",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifyOtpResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "OTP is invalid, missing, or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyOtpRequest"
+              }
+            }
+          }
+        },
+        "description": "OTP must be a 6-digit code. Successful verification marks the user as verified, deletes OTP records, and returns a Sanctum token."
+      }
+    },
+    "/virtual-tours": {
+      "get": {
+        "tags": [
+          "Virtual Tours"
+        ],
+        "summary": "Index",
+        "operationId": "get_virtual_tours",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VirtualTourListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, if returned by this endpoint."
+          },
+          "401": {
+            "description": "Unauthenticated or invalid credentials, if applicable."
+          },
+          "422": {
+            "description": "Validation error, if applicable."
+          },
+          "500": {
+            "description": "Server error, if returned by the API."
+          }
+        }
+      }
+    },
+    "/virtual-tours/{virtual_tour}": {
+      "get": {
+        "tags": [
+          "Virtual Tours"
+        ],
+        "summary": "Show",
+        "operationId": "get_virtual_tours_virtual_tour",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VirtualTourResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, if returned by this endpoint."
+          },
+          "401": {
+            "description": "Unauthenticated or invalid credentials, if applicable."
+          },
+          "422": {
+            "description": "Validation error, if applicable."
+          },
+          "500": {
+            "description": "Server error, if returned by the API."
+          }
+        },
+        "parameters": [
+          {
+            "name": "virtual_tour",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/vr-experiences": {
+      "get": {
+        "tags": [
+          "Virtual Tours"
+        ],
+        "summary": "Get 360-degree VR experiences",
+        "description": "Retrieve list of interactive 360-degree Virtual Reality (VR) tours for projects.",
+        "operationId": "getVrExperiences",
+        "responses": {
+          "200": {
+            "description": "VR experiences retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer",
+                            "example": 1
+                          },
+                          "project_name": {
+                            "type": "string",
+                            "example": "Condominium Project - The Premium Smart city"
+                          },
+                          "location": {
+                            "type": "string",
+                            "example": "Virtual Tour"
+                          },
+                          "link": {
+                            "type": "string",
+                            "example": "https://kuula.co/share/collection/7MXRz?logo=-1&info=0&fs=0&vr=1&zoom=1&thumbs=-1&inst=0"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/client-feedback/submit": {
+      "servers": [
+        {
+          "url": "https://thepremiumhomesltd.com/TPHL-ERP",
+          "description": "TPHL ERP Server"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Client Feedback"
+        ],
+        "summary": "Submit Client Feedback",
+        "description": "Public endpoint to submit client feedback from dpremiumhomes.com/client-feedback. No authentication header, Bearer token, API key, or session cookie is required. Accepts application/json, multipart/form-data, or application/x-www-form-urlencoded. CORS is enabled (Access-Control-Allow-Origin: *, Access-Control-Allow-Methods: POST, OPTIONS, Access-Control-Allow-Headers: Content-Type, Accept, Authorization) and OPTIONS preflight returns 204 No Content.",
+        "operationId": "submitClientFeedback",
+        "security": [],
+        "requestBody": {
+          "description": "Client feedback payload. Supports application/json, multipart/form-data, and application/x-www-form-urlencoded.",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientFeedbackSubmitRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientFeedbackSubmitRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientFeedbackSubmitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Feedback submitted and saved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientFeedbackSubmitResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed (only POST and OPTIONS are supported).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Method not allowed. Use POST."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error — missing or invalid rating value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Invalid or missing rating for 'behaviour_attitude'. Allowed values: excellent, good, average, poor."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error while saving feedback.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "saveFailed": {
+                    "summary": "Failed to save feedback",
+                    "value": {
+                      "success": false,
+                      "message": "Failed to save feedback."
+                    }
+                  },
+                  "databaseError": {
+                    "summary": "Database error",
+                    "value": {
+                      "success": false,
+                      "message": "Database error saving feedback."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

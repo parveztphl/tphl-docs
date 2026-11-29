@@ -1774,6 +1774,47 @@
           }
         }
       },
+      "ProjectNoticeCreateRequest": {
+        "type": "object",
+        "required": [
+          "project_id",
+          "description"
+        ],
+        "properties": {
+          "project_id": {
+            "type": "integer",
+            "example": 45
+          },
+          "title": {
+            "type": "string",
+            "example": "Electrical Fitting Inspection Notice"
+          },
+          "description": {
+            "type": "string",
+            "example": "All unit electrical fixtures are currently undergoing final testing."
+          },
+          "image": {
+            "type": "string",
+            "example": "/uploads/notices/inspect.jpg"
+          }
+        }
+      },
+      "ProjectNoticeResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "Notice created successfully."
+          },
+          "notice": {
+            "$ref": "#/components/schemas/ProjectNotice"
+          }
+        }
+      },
       "ProjectNoticeListResponse": {
         "type": "object",
         "properties": {
@@ -2563,6 +2604,110 @@
         }
       }
     },
+    "/api/client-feedback/submit": {
+      "servers": [
+        {
+          "url": "https://thepremiumhomesltd.com/TPHL-ERP",
+          "description": "TPHL ERP Server"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Client Feedback"
+        ],
+        "summary": "Submit Client Feedback",
+        "description": "Public endpoint to submit client feedback from dpremiumhomes.com/client-feedback. No authentication header, Bearer token, API key, or session cookie is required. Accepts application/json, multipart/form-data, or application/x-www-form-urlencoded. CORS is enabled (Access-Control-Allow-Origin: *, Access-Control-Allow-Methods: POST, OPTIONS, Access-Control-Allow-Headers: Content-Type, Accept, Authorization) and OPTIONS preflight returns 204 No Content.",
+        "operationId": "submitClientFeedback",
+        "security": [],
+        "requestBody": {
+          "description": "Client feedback payload. Supports application/json, multipart/form-data, and application/x-www-form-urlencoded.",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientFeedbackSubmitRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientFeedbackSubmitRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientFeedbackSubmitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Feedback submitted and saved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientFeedbackSubmitResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed (only POST and OPTIONS are supported).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Method not allowed. Use POST."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error — missing or invalid rating value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Invalid or missing rating for 'behaviour_attitude'. Allowed values: excellent, good, average, poor."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error while saving feedback.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "saveFailed": {
+                    "summary": "Failed to save feedback",
+                    "value": {
+                      "success": false,
+                      "message": "Failed to save feedback."
+                    }
+                  },
+                  "databaseError": {
+                    "summary": "Database error",
+                    "value": {
+                      "success": false,
+                      "message": "Database error saving feedback."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/auctions": {
       "get": {
         "tags": [
@@ -3016,6 +3161,57 @@
         }
       }
     },
+    "/cancel-auction": {
+      "post": {
+        "tags": [
+          "Auctions"
+        ],
+        "summary": "Cancel an auction (legacy route)",
+        "operationId": "cancelAuctionLegacy",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The auction belongs to another user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation or business-rule error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuctionCancelRequest"
+              }
+            }
+          }
+        }
+      }
+    },
     "/client-reviews": {
       "get": {
         "tags": [
@@ -3289,6 +3485,48 @@
         }
       }
     },
+    "/create-auction": {
+      "post": {
+        "tags": [
+          "Auctions"
+        ],
+        "summary": "Create an auction (legacy route)",
+        "operationId": "createAuctionLegacy",
+        "responses": {
+          "201": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuctionCreateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuctionCreateRequest"
+              }
+            }
+          }
+        },
+        "description": "Legacy alias of POST /auctions."
+      }
+    },
     "/faqs": {
       "get": {
         "tags": [
@@ -3320,6 +3558,143 @@
             "description": "Server error, if returned by the API."
           }
         }
+      }
+    },
+    "/get-all-auctions": {
+      "get": {
+        "tags": [
+          "Auctions"
+        ],
+        "summary": "List auctions grouped by hot, live, upcoming, and completed",
+        "operationId": "getAllAuctionsLegacy",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuctionListResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/get-auction-by-id": {
+      "get": {
+        "tags": [
+          "Auctions"
+        ],
+        "summary": "Get auction by query ID (legacy route)",
+        "operationId": "getAuctionByIdLegacy",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuctionByIdResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Auction ID is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "description": "Auction ID.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
+      }
+    },
+    "/get-auction-history": {
+      "get": {
+        "tags": [
+          "Auctions"
+        ],
+        "summary": "Get completed auction history (legacy route)",
+        "operationId": "getAuctionHistoryLegacy",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuctionHistoryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/get-user-auctions": {
+      "get": {
+        "tags": [
+          "Auctions"
+        ],
+        "summary": "Get active and pending auctions for a user",
+        "operationId": "getUserAuctionsLegacy",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuctionUserListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "user_id is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ]
       }
     },
     "/login": {
@@ -3395,6 +3770,47 @@
           },
           "500": {
             "description": "Server error, if returned by the API."
+          }
+        }
+      }
+    },
+    "/place-bid": {
+      "post": {
+        "tags": [
+          "Auctions"
+        ],
+        "summary": "Place a bid (legacy route)",
+        "operationId": "placeBidLegacy",
+        "responses": {
+          "201": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BidResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation or business-rule error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceBidRequest"
+              }
+            }
           }
         }
       }
@@ -3504,6 +3920,50 @@
           },
           "500": {
             "description": "Server error, if returned by the API."
+          }
+        }
+      }
+    },
+    "/project-notices": {
+      "post": {
+        "tags": [
+          "Project Notices"
+        ],
+        "summary": "Store",
+        "operationId": "post_project_notices",
+        "responses": {
+          "201": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectNoticeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request, if returned by this endpoint."
+          },
+          "401": {
+            "description": "Unauthenticated or invalid credentials, if applicable."
+          },
+          "422": {
+            "description": "Validation error, if applicable."
+          },
+          "500": {
+            "description": "Server error, if returned by the API."
+          }
+        },
+        "requestBody": {
+          "description": "JSON payload",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectNoticeCreateRequest"
+              }
+            }
           }
         }
       }
@@ -4294,6 +4754,57 @@
             }
           }
         ]
+      }
+    },
+    "/update-auction": {
+      "post": {
+        "tags": [
+          "Auctions"
+        ],
+        "summary": "Update a pending auction (legacy route)",
+        "operationId": "updateAuctionLegacy",
+        "responses": {
+          "200": {
+            "description": "Successful operation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuctionSingleResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The auction belongs to another user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation or business-rule error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuctionUpdateRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/update-user-data": {
@@ -5584,110 +6095,6 @@
                           }
                         }
                       }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/client-feedback/submit": {
-      "servers": [
-        {
-          "url": "https://thepremiumhomesltd.com/TPHL-ERP",
-          "description": "TPHL ERP Server"
-        }
-      ],
-      "post": {
-        "tags": [
-          "Client Feedback"
-        ],
-        "summary": "Submit Client Feedback",
-        "description": "Public endpoint to submit client feedback from dpremiumhomes.com/client-feedback. No authentication header, Bearer token, API key, or session cookie is required. Accepts application/json, multipart/form-data, or application/x-www-form-urlencoded. CORS is enabled (Access-Control-Allow-Origin: *, Access-Control-Allow-Methods: POST, OPTIONS, Access-Control-Allow-Headers: Content-Type, Accept, Authorization) and OPTIONS preflight returns 204 No Content.",
-        "operationId": "submitClientFeedback",
-        "security": [],
-        "requestBody": {
-          "description": "Client feedback payload. Supports application/json, multipart/form-data, and application/x-www-form-urlencoded.",
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ClientFeedbackSubmitRequest"
-              }
-            },
-            "multipart/form-data": {
-              "schema": {
-                "$ref": "#/components/schemas/ClientFeedbackSubmitRequest"
-              }
-            },
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "$ref": "#/components/schemas/ClientFeedbackSubmitRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Feedback submitted and saved successfully.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ClientFeedbackSubmitResponse"
-                }
-              }
-            }
-          },
-          "405": {
-            "description": "Method not allowed (only POST and OPTIONS are supported).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                },
-                "example": {
-                  "success": false,
-                  "message": "Method not allowed. Use POST."
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation error — missing or invalid rating value.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                },
-                "example": {
-                  "success": false,
-                  "message": "Invalid or missing rating for 'behaviour_attitude'. Allowed values: excellent, good, average, poor."
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error while saving feedback.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                },
-                "examples": {
-                  "saveFailed": {
-                    "summary": "Failed to save feedback",
-                    "value": {
-                      "success": false,
-                      "message": "Failed to save feedback."
-                    }
-                  },
-                  "databaseError": {
-                    "summary": "Database error",
-                    "value": {
-                      "success": false,
-                      "message": "Database error saving feedback."
                     }
                   }
                 }

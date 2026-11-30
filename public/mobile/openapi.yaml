@@ -35,6 +35,9 @@
       "name": "Construction"
     },
     {
+      "name": "Consultation Bookings"
+    },
+    {
       "name": "Contacts"
     },
     {
@@ -45,6 +48,9 @@
     },
     {
       "name": "Payments"
+    },
+    {
+      "name": "Polls"
     },
     {
       "name": "Progress"
@@ -2335,6 +2341,354 @@
           "message": {
             "type": "string",
             "example": "Thank you! Your feedback has been received."
+          }
+        }
+      },
+      "PollOption": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 10
+          },
+          "option_text": {
+            "type": "string",
+            "example": "Option A"
+          },
+          "image": {
+            "type": "string",
+            "nullable": true,
+            "example": "uploads/polls/options/opt_20261130_120000_abcd1234.jpg"
+          },
+          "sort_order": {
+            "type": "integer",
+            "example": 0
+          },
+          "votes_count": {
+            "type": "integer",
+            "example": 12
+          },
+          "percentage": {
+            "type": "number",
+            "example": 60
+          }
+        }
+      },
+      "Poll": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "project_id": {
+            "type": "integer",
+            "nullable": true,
+            "example": 5
+          },
+          "project_name": {
+            "type": "string",
+            "nullable": true,
+            "example": "The Premium Smart City"
+          },
+          "title": {
+            "type": "string",
+            "example": "Preferred Lobby Design"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "example": "Please vote for your preferred lobby interior style."
+          },
+          "image": {
+            "type": "string",
+            "nullable": true,
+            "example": "uploads/polls/poll_20261130_120000_abcd1234.jpg"
+          },
+          "image_url": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://thepremiumhomesltd.com/TPHL-ERP/public/uploads/polls/poll_20261130_120000_abcd1234.jpg"
+          },
+          "status": {
+            "type": "string",
+            "example": "active"
+          },
+          "total_votes": {
+            "type": "integer",
+            "example": 20
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PollOption"
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "PollListResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "Polls retrieved successfully."
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Poll"
+            }
+          }
+        }
+      },
+      "PollResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "Poll details retrieved."
+          },
+          "data": {
+            "$ref": "#/components/schemas/Poll"
+          }
+        }
+      },
+      "PollVoteRequest": {
+        "type": "object",
+        "required": [
+          "poll_id",
+          "option_id",
+          "client_id"
+        ],
+        "properties": {
+          "poll_id": {
+            "type": "integer",
+            "description": "ID of the poll to vote on.",
+            "example": 1
+          },
+          "option_id": {
+            "type": "integer",
+            "description": "ID of the selected poll option.",
+            "example": 10
+          },
+          "client_id": {
+            "type": "integer",
+            "description": "ID of the client casting or changing the vote.",
+            "example": 15362
+          },
+          "remarks": {
+            "type": "string",
+            "nullable": true,
+            "description": "Optional remarks or comment submitted with the vote.",
+            "example": "Looks modern and spacious."
+          }
+        }
+      },
+      "PollVoteResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "Vote recorded successfully."
+          },
+          "data": {
+            "$ref": "#/components/schemas/Poll"
+          }
+        }
+      },
+      "ConsultationBooking": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "Rahim Ahmed"
+          },
+          "phone": {
+            "type": "string",
+            "example": "01711223344"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "nullable": true,
+            "example": "rahim@example.com"
+          },
+          "subject": {
+            "type": "string",
+            "nullable": true,
+            "example": "Flat Consultation"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true,
+            "example": "I want to discuss 3 BHK flat options."
+          },
+          "time": {
+            "type": "string",
+            "example": "10:30 AM"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-10-25"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-10-24T13:00:00.000000Z"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-10-24T13:00:00.000000Z"
+          }
+        }
+      },
+      "ConsultationBookingCreateRequest": {
+        "type": "object",
+        "required": [
+          "name",
+          "phone",
+          "time",
+          "date"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Rahim Ahmed"
+          },
+          "phone": {
+            "type": "string",
+            "example": "01711223344"
+          },
+          "time": {
+            "type": "string",
+            "example": "10:30 AM"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-10-25"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "nullable": true,
+            "example": "rahim@example.com"
+          },
+          "subject": {
+            "type": "string",
+            "nullable": true,
+            "example": "Flat Consultation"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true,
+            "example": "I want to discuss 3 BHK flat options."
+          }
+        }
+      },
+      "ConsultationBookingResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "Consultation booking created successfully."
+          },
+          "data": {
+            "$ref": "#/components/schemas/ConsultationBooking"
+          }
+        }
+      },
+      "ConsultationBookingListResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "message",
+          "data",
+          "total",
+          "page",
+          "limit",
+          "totalPage"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "Consultation bookings retrieved successfully."
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConsultationBooking"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "example": 1
+          },
+          "page": {
+            "type": "integer",
+            "example": 1
+          },
+          "limit": {
+            "type": "integer",
+            "example": 10
+          },
+          "totalPage": {
+            "type": "integer",
+            "example": 1
           }
         }
       }
@@ -6097,6 +6451,419 @@
                       }
                     }
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/polls": {
+      "servers": [
+        {
+          "url": "https://thepremiumhomesltd.com/TPHL-ERP",
+          "description": "TPHL ERP Server"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Polls"
+        ],
+        "summary": "Get all polls",
+        "description": "Retrieves all polls available to mobile app users. Optionally filter by project_id or status, and pass client_id to include the client's current vote state.",
+        "operationId": "getPolls",
+        "security": [],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": false,
+            "description": "Filter polls by project ID.",
+            "schema": {
+              "type": "integer",
+              "example": 5
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Filter polls by status (e.g. active, closed).",
+            "schema": {
+              "type": "string",
+              "example": "active"
+            }
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": false,
+            "description": "Client ID to include the user's vote status on each poll.",
+            "schema": {
+              "type": "integer",
+              "example": 15362
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Polls retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PollListResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error while retrieving polls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/polls/project/{projectId}": {
+      "servers": [
+        {
+          "url": "https://thepremiumhomesltd.com/TPHL-ERP",
+          "description": "TPHL ERP Server"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Polls"
+        ],
+        "summary": "Get polls by project",
+        "description": "Retrieves all polls belonging to a specific project. Optionally filter by status and pass client_id to include the client's current vote state.",
+        "operationId": "getPollsByProject",
+        "security": [],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "description": "Project ID.",
+            "schema": {
+              "type": "integer",
+              "example": 5
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Filter polls by status (e.g. active, closed).",
+            "schema": {
+              "type": "string",
+              "example": "active"
+            }
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": false,
+            "description": "Client ID to include the user's vote status on each poll.",
+            "schema": {
+              "type": "integer",
+              "example": 15362
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Project polls retrieved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PollListResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error while retrieving project polls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/polls/{id}": {
+      "servers": [
+        {
+          "url": "https://thepremiumhomesltd.com/TPHL-ERP",
+          "description": "TPHL ERP Server"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Polls"
+        ],
+        "summary": "Get single poll details",
+        "description": "Retrieves detailed information and options for a single poll by ID. Optionally pass client_id to include the client's current vote state.",
+        "operationId": "getPollById",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Poll ID.",
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": false,
+            "description": "Client ID to include the user's vote status on the poll.",
+            "schema": {
+              "type": "integer",
+              "example": 15362
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Poll details retrieved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PollResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Poll not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Poll not found."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error while retrieving poll details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/polls/vote": {
+      "servers": [
+        {
+          "url": "https://thepremiumhomesltd.com/TPHL-ERP",
+          "description": "TPHL ERP Server"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Polls"
+        ],
+        "summary": "Cast or change vote",
+        "description": "Allows a mobile app client to cast a new vote or update their previous vote on a poll. Returns the refreshed poll with updated vote statistics. Accepts application/json, multipart/form-data, or application/x-www-form-urlencoded.",
+        "operationId": "votePoll",
+        "security": [],
+        "requestBody": {
+          "description": "Vote payload. Supports application/json, multipart/form-data, and application/x-www-form-urlencoded.",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PollVoteRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PollVoteRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PollVoteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Vote recorded successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PollVoteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation or business rule error (e.g. missing poll_id, option_id, or client_id).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "missingPollId": {
+                    "summary": "Missing poll_id",
+                    "value": {
+                      "success": false,
+                      "message": "poll_id is required."
+                    }
+                  },
+                  "missingOptionId": {
+                    "summary": "Missing option_id",
+                    "value": {
+                      "success": false,
+                      "message": "option_id is required."
+                    }
+                  },
+                  "missingClientId": {
+                    "summary": "Missing client_id",
+                    "value": {
+                      "success": false,
+                      "message": "client_id is required."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/consultancy-bookings": {
+      "post": {
+        "tags": [
+          "Consultation Bookings"
+        ],
+        "summary": "Create a Consultation Booking",
+        "description": "Submit a new consultation booking with required and optional details.",
+        "operationId": "createConsultationBooking",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "description": "Consultation booking payload.",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsultationBookingCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Booking created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsultationBookingResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error (e.g. required field missing)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Consultation Bookings"
+        ],
+        "summary": "Get Consultation Bookings (Search & Pagination)",
+        "description": "Fetch consultation bookings with pagination, search query, and date filtering.",
+        "operationId": "getConsultationBookings",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Search by name, phone, email, subject, or message",
+            "schema": {
+              "type": "string",
+              "example": "Rahim"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "description": "Filter by booking date (e.g. 2026-10-25)",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2026-10-25"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number (default: 1)",
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "example": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Items per page (default: 10)",
+            "schema": {
+              "type": "integer",
+              "default": 10,
+              "example": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consultation bookings retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsultationBookingListResponse"
                 }
               }
             }

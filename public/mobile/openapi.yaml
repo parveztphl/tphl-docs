@@ -7,8 +7,8 @@
   },
   "servers": [
     {
-      "url": "https://api.dpremiumhomes.com/api",
-      "description": "Live Production Server"
+      "url": "https://api.dpremiumhomes.com/v1/staging",
+      "description": "Staging Server"
     }
   ],
   "tags": [
@@ -29,7 +29,7 @@
     },
     {
       "name": "Client Feedback",
-      "description": "Public client feedback submission endpoint hosted on TPHL ERP (https://thepremiumhomesltd.com/TPHL-ERP)."
+      "description": "Public client feedback submission endpoint hosted on TPHL ERP (https://staging.thepremiumhomesltd.com/TPHL-ERP)."
     },
     {
       "name": "Construction"
@@ -2423,7 +2423,7 @@
           "image_url": {
             "type": "string",
             "nullable": true,
-            "example": "https://thepremiumhomesltd.com/TPHL-ERP/public/uploads/polls/poll_20261130_120000_abcd1234.jpg"
+            "example": "https://staging.thepremiumhomesltd.com/TPHL-ERP/public/uploads/polls/poll_20261130_120000_abcd1234.jpg"
           },
           "status": {
             "type": "string",
@@ -2924,11 +2924,11 @@
                           },
                           "image": {
                             "type": "string",
-                            "example": "https://thepremiumhomesltd.com/TPHL-ERP/public/uploads/projects/projects_6acc6debc802b.jpg"
+                            "example": "https://staging.thepremiumhomesltd.com/TPHL-ERP/public/uploads/projects/projects_6acc6debc802b.jpg"
                           },
                           "image_link": {
                             "type": "string",
-                            "example": "https://thepremiumhomesltd.com/TPHL-ERP/public/uploads/projects/projects_6acc6debc802b.jpg"
+                            "example": "https://staging.thepremiumhomesltd.com/TPHL-ERP/public/uploads/projects/projects_6acc6debc802b.jpg"
                           },
                           "price": {
                             "type": "string",
@@ -2976,7 +2976,7 @@
     "/api/client-feedback/submit": {
       "servers": [
         {
-          "url": "https://thepremiumhomesltd.com/TPHL-ERP",
+          "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP",
           "description": "TPHL ERP Server"
         }
       ],
@@ -6476,7 +6476,7 @@
     "/api/polls": {
       "servers": [
         {
-          "url": "https://thepremiumhomesltd.com/TPHL-ERP",
+          "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP",
           "description": "TPHL ERP Server"
         }
       ],
@@ -6547,7 +6547,7 @@
     "/api/polls/project/{projectId}": {
       "servers": [
         {
-          "url": "https://thepremiumhomesltd.com/TPHL-ERP",
+          "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP",
           "description": "TPHL ERP Server"
         }
       ],
@@ -6618,7 +6618,7 @@
     "/api/polls/{id}": {
       "servers": [
         {
-          "url": "https://thepremiumhomesltd.com/TPHL-ERP",
+          "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP",
           "description": "TPHL ERP Server"
         }
       ],
@@ -6693,7 +6693,7 @@
     "/api/polls/vote": {
       "servers": [
         {
-          "url": "https://thepremiumhomesltd.com/TPHL-ERP",
+          "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP",
           "description": "TPHL ERP Server"
         }
       ],

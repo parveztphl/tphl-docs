@@ -1,5 +1,6 @@
-
 import type { NextConfig } from "next";
+
+const basePath = "/v1/docs";
 
 const nextConfig: NextConfig = {
   /* Existing config */
@@ -8,8 +9,42 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
 
   /* Deployment config */
-  basePath: "/v1/docs",
+  basePath,
   output: "standalone",
+
+  async redirects() {
+    return [
+      {
+        source: "/",
+        destination: basePath,
+        basePath: false,
+        permanent: false,
+      },
+    ];
+  },
+
+  async headers() {
+    return [
+      {
+        source: "/openapi.yaml",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=0, must-revalidate",
+          },
+        ],
+      },
+      {
+        source: "/mobile/openapi.yaml",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=0, must-revalidate",
+          },
+        ],
+      },
+    ];
+  },
 
   /* Existing Turbopack config */
   turbopack: {

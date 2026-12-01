@@ -1434,7 +1434,7 @@
         "properties": {
           "id": {
             "type": "integer",
-            "example": 1
+            "example": 33
           },
           "type": {
             "type": "string",
@@ -1446,15 +1446,18 @@
           },
           "title": {
             "type": "string",
-            "example": "Exclusive Penthouses"
+            "nullable": true,
+            "example": null
           },
           "subtitle": {
             "type": "string",
-            "example": "Experience breathtaking panoramic views"
+            "nullable": true,
+            "example": null
           },
           "image": {
             "type": "string",
-            "example": "/uploads/sliders/slider1.jpg"
+            "nullable": true,
+            "example": "https://api.dpremiumhomes.com/storage/slider/Z2cB75CLd3EYiGNzPldIMXFKsrZuWx9h9pL2wNCD.jpg"
           },
           "video": {
             "type": "string",
@@ -1463,15 +1466,18 @@
           },
           "link": {
             "type": "string",
-            "example": "/projects/penthouse-collection"
+            "nullable": true,
+            "example": null
           },
           "created_at": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "example": "2026-10-26T06:53:48.000000Z"
           },
           "updated_at": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "example": "2026-10-26T06:53:48.000000Z"
           }
         }
       },
@@ -1527,7 +1533,11 @@
             "type": "boolean",
             "example": true
           },
-          "sliders": {
+          "message": {
+            "type": "string",
+            "example": "All slides loaded successfully."
+          },
+          "slides": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Slider"
@@ -2627,11 +2637,16 @@
             "type": "boolean",
             "example": true
           },
-          "message": {
-            "type": "string",
-            "example": "Property added to wishlist."
+          "favouriteIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "prop_102"
+            ]
           },
-          "wishlist": {
+          "wishlistItems": {
             "type": "array",
             "items": {
               "type": "object",

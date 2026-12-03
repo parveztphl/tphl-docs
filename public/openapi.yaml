@@ -624,6 +624,11 @@
           },
           "isVerified": {
             "type": "boolean"
+          },
+          "profile_photo": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://api.dpremiumhomes.com/storage/profile-photos/example-filename.jpg"
           }
         },
         "required": [
@@ -1264,6 +1269,11 @@
               "is_verified": {
                 "type": "boolean",
                 "example": true
+              },
+              "profile_photo": {
+                "type": "string",
+                "nullable": true,
+                "example": "https://api.dpremiumhomes.com/storage/profile-photos/example-filename.jpg"
               }
             }
           }
@@ -3393,6 +3403,180 @@
             "example": "Thank you! Your feedback has been received."
           }
         }
+      },
+      "ForgotPasswordRequest": {
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "user@example.com"
+          }
+        }
+      },
+      "ForgotPasswordResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "A 6-digit password reset code has been sent to your email."
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "email"
+            ],
+            "properties": {
+              "email": {
+                "type": "string",
+                "format": "email",
+                "example": "user@example.com"
+              }
+            }
+          }
+        }
+      },
+      "VerifyForgotPasswordOtpRequest": {
+        "type": "object",
+        "required": [
+          "email",
+          "otp"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "user@example.com"
+          },
+          "otp": {
+            "type": "string",
+            "minLength": 6,
+            "maxLength": 6,
+            "pattern": "^[0-9]{6}$",
+            "example": "123456"
+          }
+        }
+      },
+      "ResetPasswordRequest": {
+        "type": "object",
+        "required": [
+          "email",
+          "otp",
+          "password",
+          "password_confirmation"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "user@example.com"
+          },
+          "otp": {
+            "type": "string",
+            "minLength": 6,
+            "maxLength": 6,
+            "pattern": "^[0-9]{6}$",
+            "example": "123456"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8,
+            "example": "NewSecret123!"
+          },
+          "password_confirmation": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8,
+            "example": "NewSecret123!"
+          }
+        }
+      },
+      "ChangePasswordRequest": {
+        "type": "object",
+        "required": [
+          "current_password",
+          "password",
+          "password_confirmation"
+        ],
+        "properties": {
+          "current_password": {
+            "type": "string",
+            "format": "password",
+            "example": "OldSecret123!"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8,
+            "example": "NewSecret456!"
+          },
+          "password_confirmation": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8,
+            "example": "NewSecret456!"
+          }
+        }
+      },
+      "LogoutRequest": {
+        "type": "object",
+        "properties": {
+          "all_devices": {
+            "type": "boolean",
+            "default": false,
+            "example": false,
+            "description": "If true, revokes all active tokens across all devices; otherwise revokes only the current Bearer token."
+          }
+        }
+      },
+      "ProfilePhotoUploadResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "Profile photo updated successfully."
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "profile_photo",
+              "profile_photo_url"
+            ],
+            "properties": {
+              "profile_photo": {
+                "type": "string",
+                "example": "profile-photos/example-filename.jpg"
+              },
+              "profile_photo_url": {
+                "type": "string",
+                "format": "uri",
+                "example": "https://api.dpremiumhomes.com/storage/profile-photos/example-filename.jpg"
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -4144,6 +4328,110 @@
                           }
                         }
                       }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/client-feedback/submit": {
+      "servers": [
+        {
+          "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP",
+          "description": "TPHL ERP Server"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Client Feedback"
+        ],
+        "summary": "Submit Client Feedback",
+        "description": "Public endpoint to submit client feedback from dpremiumhomes.com/client-feedback. No authentication header, Bearer token, API key, or session cookie is required. Accepts application/json, multipart/form-data, or application/x-www-form-urlencoded. CORS is enabled (Access-Control-Allow-Origin: *, Access-Control-Allow-Methods: POST, OPTIONS, Access-Control-Allow-Headers: Content-Type, Accept, Authorization) and OPTIONS preflight returns 204 No Content.",
+        "operationId": "submitClientFeedback",
+        "security": [],
+        "requestBody": {
+          "description": "Client feedback payload. Supports application/json, multipart/form-data, and application/x-www-form-urlencoded.",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientFeedbackSubmitRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientFeedbackSubmitRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/ClientFeedbackSubmitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Feedback submitted and saved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientFeedbackSubmitResponse"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Method not allowed (only POST and OPTIONS are supported).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Method not allowed. Use POST."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error — missing or invalid rating value.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Invalid or missing rating for 'behaviour_attitude'. Allowed values: excellent, good, average, poor."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error while saving feedback.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "saveFailed": {
+                    "summary": "Failed to save feedback",
+                    "value": {
+                      "success": false,
+                      "message": "Failed to save feedback."
+                    }
+                  },
+                  "databaseError": {
+                    "summary": "Database error",
+                    "value": {
+                      "success": false,
+                      "message": "Database error saving feedback."
                     }
                   }
                 }
@@ -5030,6 +5318,87 @@
         }
       }
     },
+    "/change-password": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Change authenticated user's password",
+        "description": "Verifies the current password before updating to the new password (minimum 8 characters, must differ from current password).",
+        "operationId": "post_change_password",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Password changed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                },
+                "example": {
+                  "success": true,
+                  "message": "Password changed successfully."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Current password is incorrect",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Current password is incorrect."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Unauthenticated."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/client-reviews": {
       "get": {
         "tags": [
@@ -5572,6 +5941,153 @@
             "bearerAuth": []
           }
         ]
+      }
+    },
+    "/forgot-password": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Send password reset OTP",
+        "description": "Sends a 6-digit password reset OTP valid for 10 minutes to the registered email (60-second resend cooldown).",
+        "operationId": "post_forgot_password",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OTP sent successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForgotPasswordResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "User not found."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Cooldown active (wait 60 seconds)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Please wait before requesting a new password reset code."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/forgot-password/verify-otp": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Verify password reset OTP",
+        "description": "Validates that the 6-digit OTP is valid and unexpired without deleting it, so the client can proceed to POST /reset-password.",
+        "operationId": "post_forgot_password_verify_otp",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyForgotPasswordOtpRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OTP verified successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForgotPasswordResponse"
+                },
+                "example": {
+                  "success": true,
+                  "message": "OTP verified successfully. You may now reset your password.",
+                  "data": {
+                    "email": "user@example.com"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or expired password reset code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Invalid or expired password reset code."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "User not found."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/get-all-auctions": {
@@ -6143,6 +6659,63 @@
         }
       }
     },
+    "/logout": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Logout user and revoke Sanctum token",
+        "description": "Revokes the current Bearer token by default, or all active user tokens across all devices when all_devices is true.",
+        "operationId": "post_logout",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogoutRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Logged out successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                },
+                "example": {
+                  "success": true,
+                  "message": "Logged out successfully."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Unauthenticated."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/notifications": {
       "get": {
         "tags": [
@@ -6211,6 +6784,79 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/PlaceBidRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/profile/photo": {
+      "post": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Upload and update profile photo",
+        "description": "Uploads a profile photo (jpeg, png, jpg, webp; max 2MB) to the public storage disk (profile-photos/), deletes any previously stored photo, and returns the updated path and URL.",
+        "operationId": "post_profile_photo",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "photo"
+                ],
+                "properties": {
+                  "photo": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Image file (jpeg, png, jpg, webp; max 2MB)"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Profile photo updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfilePhotoUploadResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Unauthenticated."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed (missing file, unsupported format, or size > 2MB)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
               }
             }
           }
@@ -7311,6 +7957,80 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ResendOtpRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reset-password": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Reset password with OTP",
+        "description": "Verifies the 6-digit OTP, updates the password, deletes the OTP record, and revokes all existing Sanctum tokens for the user.",
+        "operationId": "post_reset_password",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Password reset successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                },
+                "example": {
+                  "success": true,
+                  "message": "Password has been reset successfully."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or expired password reset code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Invalid or expired password reset code."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "User not found."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
               }
             }
           }
@@ -10396,110 +11116,6 @@
                           }
                         }
                       }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/client-feedback/submit": {
-      "servers": [
-        {
-          "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP",
-          "description": "TPHL ERP Server"
-        }
-      ],
-      "post": {
-        "tags": [
-          "Client Feedback"
-        ],
-        "summary": "Submit Client Feedback",
-        "description": "Public endpoint to submit client feedback from dpremiumhomes.com/client-feedback. No authentication header, Bearer token, API key, or session cookie is required. Accepts application/json, multipart/form-data, or application/x-www-form-urlencoded. CORS is enabled (Access-Control-Allow-Origin: *, Access-Control-Allow-Methods: POST, OPTIONS, Access-Control-Allow-Headers: Content-Type, Accept, Authorization) and OPTIONS preflight returns 204 No Content.",
-        "operationId": "submitClientFeedback",
-        "security": [],
-        "requestBody": {
-          "description": "Client feedback payload. Supports application/json, multipart/form-data, and application/x-www-form-urlencoded.",
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ClientFeedbackSubmitRequest"
-              }
-            },
-            "multipart/form-data": {
-              "schema": {
-                "$ref": "#/components/schemas/ClientFeedbackSubmitRequest"
-              }
-            },
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "$ref": "#/components/schemas/ClientFeedbackSubmitRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Feedback submitted and saved successfully.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ClientFeedbackSubmitResponse"
-                }
-              }
-            }
-          },
-          "405": {
-            "description": "Method not allowed (only POST and OPTIONS are supported).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                },
-                "example": {
-                  "success": false,
-                  "message": "Method not allowed. Use POST."
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation error — missing or invalid rating value.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                },
-                "example": {
-                  "success": false,
-                  "message": "Invalid or missing rating for 'behaviour_attitude'. Allowed values: excellent, good, average, poor."
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error while saving feedback.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                },
-                "examples": {
-                  "saveFailed": {
-                    "summary": "Failed to save feedback",
-                    "value": {
-                      "success": false,
-                      "message": "Failed to save feedback."
-                    }
-                  },
-                  "databaseError": {
-                    "summary": "Database error",
-                    "value": {
-                      "success": false,
-                      "message": "Database error saving feedback."
                     }
                   }
                 }

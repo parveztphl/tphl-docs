@@ -610,6 +610,11 @@
           },
           "isVerified": {
             "type": "boolean"
+          },
+          "profile_photo": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://api.dpremiumhomes.com/storage/profile-photos/example-filename.jpg"
           }
         },
         "required": [
@@ -1201,6 +1206,11 @@
               "is_verified": {
                 "type": "boolean",
                 "example": true
+              },
+              "profile_photo": {
+                "type": "string",
+                "nullable": true,
+                "example": "https://api.dpremiumhomes.com/storage/profile-photos/example-filename.jpg"
               }
             }
           }
@@ -2706,6 +2716,180 @@
             "example": 1
           }
         }
+      },
+      "ForgotPasswordRequest": {
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "user@example.com"
+          }
+        }
+      },
+      "ForgotPasswordResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "A 6-digit password reset code has been sent to your email."
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "email"
+            ],
+            "properties": {
+              "email": {
+                "type": "string",
+                "format": "email",
+                "example": "user@example.com"
+              }
+            }
+          }
+        }
+      },
+      "VerifyForgotPasswordOtpRequest": {
+        "type": "object",
+        "required": [
+          "email",
+          "otp"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "user@example.com"
+          },
+          "otp": {
+            "type": "string",
+            "minLength": 6,
+            "maxLength": 6,
+            "pattern": "^[0-9]{6}$",
+            "example": "123456"
+          }
+        }
+      },
+      "ResetPasswordRequest": {
+        "type": "object",
+        "required": [
+          "email",
+          "otp",
+          "password",
+          "password_confirmation"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "user@example.com"
+          },
+          "otp": {
+            "type": "string",
+            "minLength": 6,
+            "maxLength": 6,
+            "pattern": "^[0-9]{6}$",
+            "example": "123456"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8,
+            "example": "NewSecret123!"
+          },
+          "password_confirmation": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8,
+            "example": "NewSecret123!"
+          }
+        }
+      },
+      "ChangePasswordRequest": {
+        "type": "object",
+        "required": [
+          "current_password",
+          "password",
+          "password_confirmation"
+        ],
+        "properties": {
+          "current_password": {
+            "type": "string",
+            "format": "password",
+            "example": "OldSecret123!"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8,
+            "example": "NewSecret456!"
+          },
+          "password_confirmation": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8,
+            "example": "NewSecret456!"
+          }
+        }
+      },
+      "LogoutRequest": {
+        "type": "object",
+        "properties": {
+          "all_devices": {
+            "type": "boolean",
+            "default": false,
+            "example": false,
+            "description": "If true, revokes all active tokens across all devices; otherwise revokes only the current Bearer token."
+          }
+        }
+      },
+      "ProfilePhotoUploadResponse": {
+        "type": "object",
+        "required": [
+          "success",
+          "message",
+          "data"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "Profile photo updated successfully."
+          },
+          "data": {
+            "type": "object",
+            "required": [
+              "profile_photo",
+              "profile_photo_url"
+            ],
+            "properties": {
+              "profile_photo": {
+                "type": "string",
+                "example": "profile-photos/example-filename.jpg"
+              },
+              "profile_photo_url": {
+                "type": "string",
+                "format": "uri",
+                "example": "https://api.dpremiumhomes.com/storage/profile-photos/example-filename.jpg"
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -3070,6 +3254,306 @@
                       "message": "Database error saving feedback."
                     }
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/polls": {
+      "servers": [
+        {
+          "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP",
+          "description": "TPHL ERP Server"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Polls"
+        ],
+        "summary": "Get all polls",
+        "description": "Retrieves all polls available to mobile app users. Optionally filter by project_id or status, and pass client_id to include the client's current vote state.",
+        "operationId": "getPolls",
+        "security": [],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": false,
+            "description": "Filter polls by project ID.",
+            "schema": {
+              "type": "integer",
+              "example": 5
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Filter polls by status (e.g. active, closed).",
+            "schema": {
+              "type": "string",
+              "example": "active"
+            }
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": false,
+            "description": "Client ID to include the user's vote status on each poll.",
+            "schema": {
+              "type": "integer",
+              "example": 15362
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Polls retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PollListResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error while retrieving polls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/polls/project/{projectId}": {
+      "servers": [
+        {
+          "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP",
+          "description": "TPHL ERP Server"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Polls"
+        ],
+        "summary": "Get polls by project",
+        "description": "Retrieves all polls belonging to a specific project. Optionally filter by status and pass client_id to include the client's current vote state.",
+        "operationId": "getPollsByProject",
+        "security": [],
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "required": true,
+            "description": "Project ID.",
+            "schema": {
+              "type": "integer",
+              "example": 5
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Filter polls by status (e.g. active, closed).",
+            "schema": {
+              "type": "string",
+              "example": "active"
+            }
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": false,
+            "description": "Client ID to include the user's vote status on each poll.",
+            "schema": {
+              "type": "integer",
+              "example": 15362
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Project polls retrieved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PollListResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error while retrieving project polls.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/polls/vote": {
+      "servers": [
+        {
+          "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP",
+          "description": "TPHL ERP Server"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Polls"
+        ],
+        "summary": "Cast or change vote",
+        "description": "Allows a mobile app client to cast a new vote or update their previous vote on a poll. Returns the refreshed poll with updated vote statistics. Accepts application/json, multipart/form-data, or application/x-www-form-urlencoded.",
+        "operationId": "votePoll",
+        "security": [],
+        "requestBody": {
+          "description": "Vote payload. Supports application/json, multipart/form-data, and application/x-www-form-urlencoded.",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PollVoteRequest"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PollVoteRequest"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/PollVoteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Vote recorded successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PollVoteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation or business rule error (e.g. missing poll_id, option_id, or client_id).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "missingPollId": {
+                    "summary": "Missing poll_id",
+                    "value": {
+                      "success": false,
+                      "message": "poll_id is required."
+                    }
+                  },
+                  "missingOptionId": {
+                    "summary": "Missing option_id",
+                    "value": {
+                      "success": false,
+                      "message": "option_id is required."
+                    }
+                  },
+                  "missingClientId": {
+                    "summary": "Missing client_id",
+                    "value": {
+                      "success": false,
+                      "message": "client_id is required."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/polls/{id}": {
+      "servers": [
+        {
+          "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP",
+          "description": "TPHL ERP Server"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Polls"
+        ],
+        "summary": "Get single poll details",
+        "description": "Retrieves detailed information and options for a single poll by ID. Optionally pass client_id to include the client's current vote state.",
+        "operationId": "getPollById",
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Poll ID.",
+            "schema": {
+              "type": "integer",
+              "example": 1
+            }
+          },
+          {
+            "name": "client_id",
+            "in": "query",
+            "required": false,
+            "description": "Client ID to include the user's vote status on the poll.",
+            "schema": {
+              "type": "integer",
+              "example": 15362
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Poll details retrieved.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PollResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Poll not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Poll not found."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error while retrieving poll details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
                 }
               }
             }
@@ -3581,6 +4065,87 @@
         }
       }
     },
+    "/change-password": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Change authenticated user's password",
+        "description": "Verifies the current password before updating to the new password (minimum 8 characters, must differ from current password).",
+        "operationId": "post_change_password",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Password changed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                },
+                "example": {
+                  "success": true,
+                  "message": "Password changed successfully."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Current password is incorrect",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Current password is incorrect."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Unauthenticated."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/client-reviews": {
       "get": {
         "tags": [
@@ -3810,6 +4375,119 @@
         ]
       }
     },
+    "/consultancy-bookings": {
+      "post": {
+        "tags": [
+          "Consultation Bookings"
+        ],
+        "summary": "Create a Consultation Booking",
+        "description": "Submit a new consultation booking with required and optional details.",
+        "operationId": "createConsultationBooking",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "description": "Consultation booking payload.",
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsultationBookingCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Booking created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsultationBookingResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error (e.g. required field missing)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Consultation Bookings"
+        ],
+        "summary": "Get Consultation Bookings (Search & Pagination)",
+        "description": "Fetch consultation bookings with pagination, search query, and date filtering.",
+        "operationId": "getConsultationBookings",
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "description": "Search by name, phone, email, subject, or message",
+            "schema": {
+              "type": "string",
+              "example": "Rahim"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "description": "Filter by booking date (e.g. 2026-10-25)",
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2026-10-25"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number (default: 1)",
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "example": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Items per page (default: 10)",
+            "schema": {
+              "type": "integer",
+              "default": 10,
+              "example": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Consultation bookings retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsultationBookingListResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/contacts": {
       "post": {
         "tags": [
@@ -3925,6 +4603,153 @@
           },
           "500": {
             "description": "Server error, if returned by the API."
+          }
+        }
+      }
+    },
+    "/forgot-password": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Send password reset OTP",
+        "description": "Sends a 6-digit password reset OTP valid for 10 minutes to the registered email (60-second resend cooldown).",
+        "operationId": "post_forgot_password",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OTP sent successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForgotPasswordResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "User not found."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Cooldown active (wait 60 seconds)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Please wait before requesting a new password reset code."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/forgot-password/verify-otp": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Verify password reset OTP",
+        "description": "Validates that the 6-digit OTP is valid and unexpired without deleting it, so the client can proceed to POST /reset-password.",
+        "operationId": "post_forgot_password_verify_otp",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyForgotPasswordOtpRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OTP verified successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForgotPasswordResponse"
+                },
+                "example": {
+                  "success": true,
+                  "message": "OTP verified successfully. You may now reset your password.",
+                  "data": {
+                    "email": "user@example.com"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or expired password reset code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Invalid or expired password reset code."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "User not found."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -4110,6 +4935,63 @@
         }
       }
     },
+    "/logout": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Logout user and revoke Sanctum token",
+        "description": "Revokes the current Bearer token by default, or all active user tokens across all devices when all_devices is true.",
+        "operationId": "post_logout",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LogoutRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Logged out successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                },
+                "example": {
+                  "success": true,
+                  "message": "Logged out successfully."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Unauthenticated."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/notifications": {
       "get": {
         "tags": [
@@ -4178,6 +5060,79 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/PlaceBidRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/profile/photo": {
+      "post": {
+        "tags": [
+          "Users"
+        ],
+        "summary": "Upload and update profile photo",
+        "description": "Uploads a profile photo (jpeg, png, jpg, webp; max 2MB) to the public storage disk (profile-photos/), deletes any previously stored photo, and returns the updated path and URL.",
+        "operationId": "post_profile_photo",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "photo"
+                ],
+                "properties": {
+                  "photo": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "Image file (jpeg, png, jpg, webp; max 2MB)"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Profile photo updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfilePhotoUploadResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Unauthenticated."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed (missing file, unsupported format, or size > 2MB)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
               }
             }
           }
@@ -4843,6 +5798,80 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ResendOtpRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reset-password": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Reset password with OTP",
+        "description": "Verifies the 6-digit OTP, updates the password, deletes the OTP record, and revokes all existing Sanctum tokens for the user.",
+        "operationId": "post_reset_password",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Password reset successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                },
+                "example": {
+                  "success": true,
+                  "message": "Password has been reset successfully."
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or expired password reset code",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Invalid or expired password reset code."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "User not found."
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
               }
             }
           }
@@ -6466,419 +7495,6 @@
                       }
                     }
                   }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/polls": {
-      "servers": [
-        {
-          "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP",
-          "description": "TPHL ERP Server"
-        }
-      ],
-      "get": {
-        "tags": [
-          "Polls"
-        ],
-        "summary": "Get all polls",
-        "description": "Retrieves all polls available to mobile app users. Optionally filter by project_id or status, and pass client_id to include the client's current vote state.",
-        "operationId": "getPolls",
-        "security": [],
-        "parameters": [
-          {
-            "name": "project_id",
-            "in": "query",
-            "required": false,
-            "description": "Filter polls by project ID.",
-            "schema": {
-              "type": "integer",
-              "example": 5
-            }
-          },
-          {
-            "name": "status",
-            "in": "query",
-            "required": false,
-            "description": "Filter polls by status (e.g. active, closed).",
-            "schema": {
-              "type": "string",
-              "example": "active"
-            }
-          },
-          {
-            "name": "client_id",
-            "in": "query",
-            "required": false,
-            "description": "Client ID to include the user's vote status on each poll.",
-            "schema": {
-              "type": "integer",
-              "example": 15362
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Polls retrieved successfully.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PollListResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Server error while retrieving polls.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/polls/project/{projectId}": {
-      "servers": [
-        {
-          "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP",
-          "description": "TPHL ERP Server"
-        }
-      ],
-      "get": {
-        "tags": [
-          "Polls"
-        ],
-        "summary": "Get polls by project",
-        "description": "Retrieves all polls belonging to a specific project. Optionally filter by status and pass client_id to include the client's current vote state.",
-        "operationId": "getPollsByProject",
-        "security": [],
-        "parameters": [
-          {
-            "name": "projectId",
-            "in": "path",
-            "required": true,
-            "description": "Project ID.",
-            "schema": {
-              "type": "integer",
-              "example": 5
-            }
-          },
-          {
-            "name": "status",
-            "in": "query",
-            "required": false,
-            "description": "Filter polls by status (e.g. active, closed).",
-            "schema": {
-              "type": "string",
-              "example": "active"
-            }
-          },
-          {
-            "name": "client_id",
-            "in": "query",
-            "required": false,
-            "description": "Client ID to include the user's vote status on each poll.",
-            "schema": {
-              "type": "integer",
-              "example": 15362
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Project polls retrieved.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PollListResponse"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Server error while retrieving project polls.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/polls/{id}": {
-      "servers": [
-        {
-          "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP",
-          "description": "TPHL ERP Server"
-        }
-      ],
-      "get": {
-        "tags": [
-          "Polls"
-        ],
-        "summary": "Get single poll details",
-        "description": "Retrieves detailed information and options for a single poll by ID. Optionally pass client_id to include the client's current vote state.",
-        "operationId": "getPollById",
-        "security": [],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "description": "Poll ID.",
-            "schema": {
-              "type": "integer",
-              "example": 1
-            }
-          },
-          {
-            "name": "client_id",
-            "in": "query",
-            "required": false,
-            "description": "Client ID to include the user's vote status on the poll.",
-            "schema": {
-              "type": "integer",
-              "example": 15362
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Poll details retrieved.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PollResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Poll not found.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                },
-                "example": {
-                  "success": false,
-                  "message": "Poll not found."
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Server error while retrieving poll details.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/polls/vote": {
-      "servers": [
-        {
-          "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP",
-          "description": "TPHL ERP Server"
-        }
-      ],
-      "post": {
-        "tags": [
-          "Polls"
-        ],
-        "summary": "Cast or change vote",
-        "description": "Allows a mobile app client to cast a new vote or update their previous vote on a poll. Returns the refreshed poll with updated vote statistics. Accepts application/json, multipart/form-data, or application/x-www-form-urlencoded.",
-        "operationId": "votePoll",
-        "security": [],
-        "requestBody": {
-          "description": "Vote payload. Supports application/json, multipart/form-data, and application/x-www-form-urlencoded.",
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PollVoteRequest"
-              }
-            },
-            "multipart/form-data": {
-              "schema": {
-                "$ref": "#/components/schemas/PollVoteRequest"
-              }
-            },
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "$ref": "#/components/schemas/PollVoteRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Vote recorded successfully.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PollVoteResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Validation or business rule error (e.g. missing poll_id, option_id, or client_id).",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiError"
-                },
-                "examples": {
-                  "missingPollId": {
-                    "summary": "Missing poll_id",
-                    "value": {
-                      "success": false,
-                      "message": "poll_id is required."
-                    }
-                  },
-                  "missingOptionId": {
-                    "summary": "Missing option_id",
-                    "value": {
-                      "success": false,
-                      "message": "option_id is required."
-                    }
-                  },
-                  "missingClientId": {
-                    "summary": "Missing client_id",
-                    "value": {
-                      "success": false,
-                      "message": "client_id is required."
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/consultancy-bookings": {
-      "post": {
-        "tags": [
-          "Consultation Bookings"
-        ],
-        "summary": "Create a Consultation Booking",
-        "description": "Submit a new consultation booking with required and optional details.",
-        "operationId": "createConsultationBooking",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "requestBody": {
-          "description": "Consultation booking payload.",
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ConsultationBookingCreateRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Booking created successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ConsultationBookingResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error (e.g. required field missing)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "get": {
-        "tags": [
-          "Consultation Bookings"
-        ],
-        "summary": "Get Consultation Bookings (Search & Pagination)",
-        "description": "Fetch consultation bookings with pagination, search query, and date filtering.",
-        "operationId": "getConsultationBookings",
-        "parameters": [
-          {
-            "name": "search",
-            "in": "query",
-            "required": false,
-            "description": "Search by name, phone, email, subject, or message",
-            "schema": {
-              "type": "string",
-              "example": "Rahim"
-            }
-          },
-          {
-            "name": "date",
-            "in": "query",
-            "required": false,
-            "description": "Filter by booking date (e.g. 2026-10-25)",
-            "schema": {
-              "type": "string",
-              "format": "date",
-              "example": "2026-10-25"
-            }
-          },
-          {
-            "name": "page",
-            "in": "query",
-            "required": false,
-            "description": "Page number (default: 1)",
-            "schema": {
-              "type": "integer",
-              "default": 1,
-              "example": 1
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "required": false,
-            "description": "Items per page (default: 10)",
-            "schema": {
-              "type": "integer",
-              "default": 10,
-              "example": 10
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Consultation bookings retrieved successfully.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ConsultationBookingListResponse"
                 }
               }
             }

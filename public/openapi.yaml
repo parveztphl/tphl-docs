@@ -91,7 +91,8 @@
       "bearerAuth": {
         "type": "http",
         "scheme": "bearer",
-        "bearerFormat": "Laravel Sanctum token"
+        "bearerFormat": "Laravel Sanctum token or Legacy ERP Base64 Bearer token",
+        "description": "Pass Authorization: Bearer <token> obtained from POST /login, POST /admin/login, or legacy /get-user.php?action=authenticate-user."
       },
       "formBearerAuth": {
         "type": "http",
@@ -2845,30 +2846,234 @@
             "type": "boolean",
             "example": true
           },
-          "project_name": {
+          "message": {
             "type": "string",
-            "example": "D Premium Horizon"
+            "example": "Project expenses loaded successfully."
           },
-          "expenses_summary": {
+          "user_id": {
+            "type": "integer",
+            "description": "Resolved user or lead ID (integer for numeric/ERP IDs, or string for non-numeric static user IDs).",
+            "example": 5535
+          },
+          "project_id": {
+            "type": "integer",
+            "example": 48
+          },
+          "projects": {
             "type": "array",
             "items": {
               "type": "object",
               "properties": {
-                "category": {
+                "project_id": {
+                  "type": "integer",
+                  "example": 48
+                },
+                "project_name": {
                   "type": "string",
-                  "example": "Civil & Foundation"
+                  "example": "The Premium Glory Garden"
                 },
-                "allocated_budget": {
-                  "type": "number",
-                  "example": 45000000
+                "success": {
+                  "type": "boolean",
+                  "example": true
                 },
-                "spent_amount": {
-                  "type": "number",
-                  "example": 38000000
-                },
-                "completion_percentage": {
-                  "type": "number",
-                  "example": 85
+                "data": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "properties": {
+                    "summary": {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "properties": {
+                        "total_expense": {
+                          "type": "number",
+                          "example": 46498598.18
+                        },
+                        "total_due_expense": {
+                          "type": "number",
+                          "example": 750675
+                        },
+                        "total_sqft": {
+                          "type": "number",
+                          "example": 156240
+                        },
+                        "cost_per_sqft": {
+                          "type": "number",
+                          "example": 297.61
+                        },
+                        "total_share": {
+                          "type": "number",
+                          "example": 36
+                        },
+                        "cost_per_share": {
+                          "type": "number",
+                          "example": 1291627.73
+                        },
+                        "module_summary": {
+                          "type": "object",
+                          "additionalProperties": true,
+                          "properties": {
+                            "material_expenses": {
+                              "type": "number",
+                              "example": 46282210.18
+                            },
+                            "vendor_payments": {
+                              "type": "number",
+                              "example": 46282210.18
+                            },
+                            "contractor_bills": {
+                              "type": "number",
+                              "example": 33000
+                            },
+                            "labor_bills": {
+                              "type": "number",
+                              "example": 26400
+                            },
+                            "project_other_costs": {
+                              "type": "number",
+                              "example": 156988
+                            },
+                            "cashouts": {
+                              "type": "number",
+                              "example": 0
+                            },
+                            "expense_adjustments": {
+                              "type": "number",
+                              "example": 0
+                            }
+                          }
+                        },
+                        "module_due_summary": {
+                          "type": "object",
+                          "additionalProperties": true,
+                          "properties": {
+                            "material_expenses": {
+                              "type": "number",
+                              "example": 0
+                            },
+                            "vendor_payments": {
+                              "type": "number",
+                              "example": 0
+                            },
+                            "contractor_bills": {
+                              "type": "number",
+                              "example": 740997
+                            },
+                            "labor_bills": {
+                              "type": "number",
+                              "example": 0
+                            },
+                            "project_other_costs": {
+                              "type": "number",
+                              "example": 9678
+                            },
+                            "cashouts": {
+                              "type": "number",
+                              "example": 0
+                            }
+                          }
+                        },
+                        "client_flat_sqft": {
+                          "type": "number",
+                          "example": 1520
+                        },
+                        "client_total_expense": {
+                          "type": "number",
+                          "example": 452367.2
+                        },
+                        "client_land_share": {
+                          "type": "number",
+                          "example": 1100000
+                        },
+                        "client_development_charge": {
+                          "type": "number",
+                          "example": 85000
+                        }
+                      }
+                    },
+                    "breakdown": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true,
+                        "properties": {
+                          "category_name": {
+                            "type": "string",
+                            "example": "Material Expense"
+                          },
+                          "category_total": {
+                            "type": "number",
+                            "example": 46282210.16
+                          },
+                          "item_count": {
+                            "type": "integer",
+                            "example": 492
+                          },
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "additionalProperties": true,
+                              "properties": {
+                                "expense_name": {
+                                  "type": "string",
+                                  "example": "RMC (4000 PSI)"
+                                },
+                                "material_category": {
+                                  "type": "string",
+                                  "nullable": true,
+                                  "example": "Ready Mix"
+                                },
+                                "vendor_name": {
+                                  "type": "string",
+                                  "nullable": true,
+                                  "example": "Mirpur Concrete Readymix"
+                                },
+                                "qty": {
+                                  "type": "number",
+                                  "nullable": true,
+                                  "example": 3350
+                                },
+                                "unit": {
+                                  "type": "string",
+                                  "nullable": true,
+                                  "example": "cft"
+                                },
+                                "unit_price": {
+                                  "type": "number",
+                                  "nullable": true,
+                                  "example": 365
+                                },
+                                "total_amount": {
+                                  "type": "number",
+                                  "example": 1222750
+                                },
+                                "payment_date": {
+                                  "type": "string",
+                                  "format": "date",
+                                  "nullable": true,
+                                  "example": "2026-12-05"
+                                },
+                                "source_module": {
+                                  "type": "string",
+                                  "example": "material_expense"
+                                },
+                                "po_id": {
+                                  "type": "integer",
+                                  "nullable": true,
+                                  "example": 2189
+                                },
+                                "po_status": {
+                                  "type": "string",
+                                  "nullable": true,
+                                  "example": "Operation Head Approved"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -3678,7 +3883,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/admin/about-settings": {
@@ -4478,6 +4688,20 @@
               }
             }
           },
+          "401": {
+            "description": "Unauthenticated. Bearer token is missing, invalid, or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Unauthenticated. Bearer token is required."
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation failed.",
             "content": {
@@ -4499,7 +4723,12 @@
             }
           }
         },
-        "description": "starting_bid must be greater than or equal to paid_amount. duration_days must be between 1 and 90. start_date determines whether the auction starts as active or pending."
+        "description": "starting_bid must be greater than or equal to paid_amount. duration_days must be between 1 and 90. start_date determines whether the auction starts as active or pending.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/auctions/history": {
@@ -4519,8 +4748,27 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Unauthenticated. Bearer token is missing, invalid, or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Unauthenticated. Bearer token is required."
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/auctions/{id}": {
@@ -4591,6 +4839,20 @@
               }
             }
           },
+          "401": {
+            "description": "Unauthenticated. Bearer token is missing, invalid, or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Unauthenticated. Bearer token is required."
+                }
+              }
+            }
+          },
           "403": {
             "description": "The auction belongs to another user.",
             "content": {
@@ -4633,7 +4895,12 @@
             }
           }
         },
-        "description": "Only the owner can update an auction while its status is pending. The path id is used as auction_id."
+        "description": "Only the owner can update an auction while its status is pending. The path id is used as auction_id.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/auctions/{id}/bids": {
@@ -4650,6 +4917,20 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BidResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated. Bearer token is missing, invalid, or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Unauthenticated. Bearer token is required."
                 }
               }
             }
@@ -4685,7 +4966,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/auctions/{id}/cancel": {
@@ -4702,6 +4988,20 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiMessageResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated. Bearer token is missing, invalid, or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Unauthenticated. Bearer token is required."
                 }
               }
             }
@@ -4747,7 +5047,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/blogs": {
@@ -5285,6 +5590,20 @@
               }
             }
           },
+          "401": {
+            "description": "Unauthenticated. Bearer token is missing, invalid, or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Unauthenticated. Bearer token is required."
+                }
+              }
+            }
+          },
           "403": {
             "description": "The auction belongs to another user.",
             "content": {
@@ -5315,7 +5634,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/change-password": {
@@ -5734,6 +6058,20 @@
               }
             }
           },
+          "401": {
+            "description": "Unauthenticated. Bearer token is missing, invalid, or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Unauthenticated. Bearer token is required."
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation failed.",
             "content": {
@@ -5755,7 +6093,12 @@
             }
           }
         },
-        "description": "Legacy alias of POST /auctions."
+        "description": "Legacy alias of POST /auctions.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/faqs": {
@@ -6181,8 +6524,27 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Unauthenticated. Bearer token is missing, invalid, or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Unauthenticated. Bearer token is required."
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/get-favourites.php": {
@@ -6215,7 +6577,12 @@
           "500": {
             "description": "Server error, if returned by the API."
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -6257,7 +6624,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/get-user-auctions": {
@@ -6287,6 +6659,20 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Unauthenticated. Bearer token is missing, invalid, or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Unauthenticated. Bearer token is required."
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -6298,6 +6684,11 @@
               "type": "integer",
               "minimum": 1
             }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
           }
         ]
       }
@@ -6332,7 +6723,14 @@
           "500": {
             "description": "Server error, if returned by the API."
           }
-        }
+        },
+        "description": "Legacy action-based user endpoint. `action=authenticate-user` is public; all other actions (`get-all-users`, `get-user-by-id`, `get-user-by-email`, `get-users-by-property`, `get-user-flats`) require `Authorization: Bearer <token>`.",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -6374,7 +6772,14 @@
               }
             }
           }
-        }
+        },
+        "description": "Legacy action-based user endpoint. `action=authenticate-user` is public; all other actions (`get-all-users`, `get-user-by-id`, `get-user-by-email`, `get-users-by-property`, `get-user-flats`) require `Authorization: Bearer <token>`.",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/guest-users": {
@@ -6419,7 +6824,12 @@
           "500": {
             "description": "Server error, if returned by the API."
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/investments": {
@@ -6452,7 +6862,12 @@
           "500": {
             "description": "Server error, if returned by the API."
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -6537,6 +6952,11 @@
               "type": "string"
             }
           }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
         ]
       }
     },
@@ -6612,7 +7032,12 @@
           "500": {
             "description": "Server error, if returned by the API."
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/login": {
@@ -6767,6 +7192,20 @@
               }
             }
           },
+          "401": {
+            "description": "Unauthenticated. Bearer token is missing, invalid, or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Unauthenticated. Bearer token is required."
+                }
+              }
+            }
+          },
           "422": {
             "description": "Validation or business-rule error.",
             "content": {
@@ -6787,7 +7226,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/profile/photo": {
@@ -7095,10 +7539,34 @@
           "Payments"
         ],
         "summary": "Get Project Expenses",
+        "description": "Fetches dynamic expense breakdown from ERP API for a specific project assigned to the user, including aggregated client flat sqft, land share, and development charge across owned flats in that project.",
         "operationId": "get_project_expenses",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": true,
+            "description": "User or Lead ID (also accepts `userId` as an alias).",
+            "schema": {
+              "type": "string",
+              "example": "5535"
+            }
+          },
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": true,
+            "description": "Project ID assigned to the user (positive integer; also accepts `projectId` as an alias).",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "example": 48
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Successful operation",
+            "description": "Project expenses loaded successfully.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7108,18 +7576,85 @@
             }
           },
           "400": {
-            "description": "Bad request, if returned by this endpoint."
+            "description": "User ID or Project ID is required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                }
+              }
+            }
           },
           "401": {
-            "description": "Unauthenticated or invalid credentials, if applicable."
+            "description": "Unauthenticated. Bearer token is missing, invalid, or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Unauthenticated. Bearer token is required."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Requested project is not assigned to this user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found in App Database, no project assigned to this user, or project expense data not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                }
+              }
+            }
           },
           "422": {
-            "description": "Validation error, if applicable."
+            "description": "Project ID must be a valid positive integer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                }
+              }
+            }
           },
           "500": {
-            "description": "Server error, if returned by the API."
+            "description": "ERP service configuration is missing or an error occurred while connecting to ERP.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Failed to fetch project expenses from ERP.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMessageResponse"
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/project-notices": {
@@ -7163,7 +7698,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/project-notices/{id}": {
@@ -7205,6 +7745,11 @@
             "schema": {
               "type": "string"
             }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
           }
         ]
       }
@@ -7313,6 +7858,20 @@
               }
             }
           },
+          "401": {
+            "description": "Unauthenticated. Bearer token is missing, invalid, or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Unauthenticated. Bearer token is required."
+                }
+              }
+            }
+          },
           "404": {
             "description": "Notice not found",
             "content": {
@@ -7336,7 +7895,12 @@
           "422": {
             "description": "Validation error (invalid reaction_type or missing fields)"
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/project-notices/{id}/view": {
@@ -7397,6 +7961,20 @@
               }
             }
           },
+          "401": {
+            "description": "Unauthenticated. Bearer token is missing, invalid, or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Unauthenticated. Bearer token is required."
+                }
+              }
+            }
+          },
           "404": {
             "description": "Notice not found",
             "content": {
@@ -7417,7 +7995,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/projects": {
@@ -7691,6 +8274,11 @@
             "schema": {
               "type": "string"
             }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
           }
         ]
       }
@@ -9333,6 +9921,20 @@
               }
             }
           },
+          "401": {
+            "description": "Unauthenticated. Bearer token is missing, invalid, or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Unauthenticated. Bearer token is required."
+                }
+              }
+            }
+          },
           "403": {
             "description": "The auction belongs to another user.",
             "content": {
@@ -9363,7 +9965,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/update-user-data": {
@@ -9533,7 +10140,12 @@
           "500": {
             "description": "Server error, if returned by the API."
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/upload": {
@@ -9607,6 +10219,18 @@
         ],
         "summary": "Get Client Payment Info",
         "operationId": "get_user_payment_info",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": true,
+            "description": "User or Lead ID (also accepts `userId` as an alias).",
+            "schema": {
+              "type": "string",
+              "example": "5535"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful operation",
@@ -9630,7 +10254,12 @@
           "500": {
             "description": "Server error, if returned by the API."
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/user-payments": {
@@ -10049,7 +10678,12 @@
           "500": {
             "description": "Server error, if returned by the API."
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/user-project-progress": {
@@ -10217,8 +10851,27 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Unauthenticated. Bearer token is missing, invalid, or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Unauthenticated. Bearer token is required."
+                }
+              }
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/users": {
@@ -10285,7 +10938,12 @@
           "500": {
             "description": "Server error, if returned by the API."
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/users/email/{email}": {
@@ -10336,6 +10994,11 @@
             "schema": {
               "type": "string"
             }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
           }
         ]
       }
@@ -10392,6 +11055,11 @@
               "type": "string"
             }
           }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
         ]
       }
     },
@@ -10444,6 +11112,11 @@
               "type": "string"
             }
           }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
         ]
       },
       "delete": {
@@ -10485,6 +11158,11 @@
               "type": "string"
             }
           }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
         ]
       }
     },
@@ -10505,6 +11183,20 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Unauthenticated. Bearer token is missing, invalid, or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "example": {
+                  "success": false,
+                  "message": "Unauthenticated. Bearer token is required."
+                }
+              }
+            }
           }
         },
         "parameters": [
@@ -10516,6 +11208,11 @@
               "type": "integer",
               "minimum": 1
             }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
           }
         ]
       }
@@ -10560,6 +11257,11 @@
               "type": "string"
             }
           }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
         ]
       }
     },
@@ -10603,6 +11305,11 @@
               "type": "string"
             }
           }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
         ]
       }
     },
@@ -10645,6 +11352,11 @@
             "schema": {
               "type": "string"
             }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
           }
         ]
       },
@@ -10698,7 +11410,12 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/users/{userId}/wishlist/{propertyId}": {
@@ -10748,6 +11465,11 @@
             "schema": {
               "type": "string"
             }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
           }
         ]
       }

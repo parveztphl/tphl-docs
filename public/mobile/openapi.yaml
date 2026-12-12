@@ -63,6 +63,10 @@
             "name": "Project Notices"
         },
         {
+            "name": "Property Prediction (AI)",
+            "description": "PropValue AI property value prediction. Runs on Supabase Edge Functions, not on the main API servers."
+        },
+        {
             "name": "Projects"
         },
         {
@@ -88,6 +92,12 @@
                 "scheme": "bearer",
                 "bearerFormat": "Laravel Sanctum token or Legacy ERP Base64 Bearer token",
                 "description": "Pass Authorization: Bearer <token> obtained from POST /login, POST /auth/social-login, POST /verify-otp, POST /admin/login, or legacy /get-user.php?action=authenticate-user."
+            },
+            "propValueApiKey": {
+                "type": "apiKey",
+                "in": "header",
+                "name": "x-api-key",
+                "description": "Private PropValue prediction key. Keep it on the server."
             }
         },
         "schemas": {
@@ -3477,6 +3487,177 @@
                     },
                     "user": {
                         "$ref": "#/components/schemas/AuthUser"
+                    }
+                }
+            },
+            "PropValuePredictionRequest": {
+                "type": "object",
+                "required": [
+                    "name",
+                    "phone",
+                    "location",
+                    "propertyCategory",
+                    "area",
+                    "bedrooms",
+                    "bathrooms",
+                    "targetYear"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "At least two words. Bangla or English letters, spaces and periods.",
+                        "pattern": "^(?=.*\\S\\s+\\S)[A-Za-z\\u0980-\\u09FF.\\s]+$",
+                        "example": "Rahim Uddin"
+                    },
+                    "phone": {
+                        "type": "string",
+                        "description": "Bangladesh mobile number in the form 01[3-9]xxxxxxxx. Spaces and hyphens are ignored.",
+                        "pattern": "^01[3-9][0-9]{8}$",
+                        "example": "01712345678"
+                    },
+                    "location": {
+                        "type": "string",
+                        "description": "At least 3 characters. Letters, spaces, commas, periods or hyphens.",
+                        "minLength": 3,
+                        "pattern": "^[A-Za-z\\u0980-\\u09FF\\s,.\\-]+$",
+                        "example": "Bashundhara"
+                    },
+                    "propertyType": {
+                        "type": "string",
+                        "description": "Optional. Send \"flat\".",
+                        "example": "flat"
+                    },
+                    "propertyCategory": {
+                        "type": "string",
+                        "description": "Required. Use \"regular\" or \"condominium\".",
+                        "enum": [
+                            "regular",
+                            "condominium"
+                        ],
+                        "example": "regular"
+                    },
+                    "area": {
+                        "type": "number",
+                        "description": "Area in square feet. Greater than 0 and up to 50,000.",
+                        "exclusiveMinimum": true,
+                        "minimum": 0,
+                        "maximum": 50000,
+                        "example": 1200
+                    },
+                    "builtYear": {
+                        "type": "integer",
+                        "description": "Optional. Whole year from 1800 to the current year.",
+                        "minimum": 1800,
+                        "maximum": 2026,
+                        "example": 2018
+                    },
+                    "bedrooms": {
+                        "type": "integer",
+                        "description": "Whole number from 1 to 20.",
+                        "minimum": 1,
+                        "maximum": 20,
+                        "example": 3
+                    },
+                    "bathrooms": {
+                        "type": "integer",
+                        "description": "Whole number from 1 to 20.",
+                        "minimum": 1,
+                        "maximum": 20,
+                        "example": 2
+                    },
+                    "targetYear": {
+                        "type": "integer",
+                        "description": "The current year or one of the next five years.",
+                        "minimum": 2026,
+                        "maximum": 2031,
+                        "example": 2030
+                    }
+                }
+            },
+            "PropValuePredictionResponse": {
+                "type": "object",
+                "properties": {
+                    "currentValue": {
+                        "type": "number",
+                        "description": "Estimated total value today, in BDT.",
+                        "example": 9600000
+                    },
+                    "futureValue": {
+                        "type": "number",
+                        "description": "Estimated total value in the target year, in BDT.",
+                        "example": 12480000
+                    },
+                    "currentPerSqft": {
+                        "type": "number",
+                        "description": "Estimated price per sq. ft. today, in BDT.",
+                        "example": 8000
+                    },
+                    "futurePerSqft": {
+                        "type": "number",
+                        "description": "Estimated price per sq. ft. in the target year, in BDT.",
+                        "example": 10400
+                    },
+                    "growthPercent": {
+                        "type": "number",
+                        "description": "Expected price growth in percent.",
+                        "example": 30
+                    },
+                    "confidence": {
+                        "type": "number",
+                        "description": "AI confidence score from 0 to 100.",
+                        "minimum": 0,
+                        "maximum": 100,
+                        "example": 87
+                    },
+                    "marketTrend": {
+                        "type": "string",
+                        "description": "Market trend, such as Growing or Stable.",
+                        "example": "Growing"
+                    },
+                    "explanation": {
+                        "type": "string",
+                        "description": "Short reason for the estimate.",
+                        "example": "Strong demand and good road access in Bashundhara raise the value."
+                    },
+                    "marketDemand": {
+                        "type": "string",
+                        "description": "Level of buyer demand.",
+                        "example": "High"
+                    },
+                    "locationScore": {
+                        "type": "number",
+                        "description": "Location score from 1 to 10.",
+                        "minimum": 1,
+                        "maximum": 10,
+                        "example": 8.5
+                    },
+                    "investmentPotential": {
+                        "type": "string",
+                        "description": "Investment potential label.",
+                        "example": "High"
+                    }
+                }
+            },
+            "PropValuePredictionError": {
+                "type": "object",
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "error": {
+                        "type": "string",
+                        "example": "Unauthorized"
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Invalid x-api-key."
+                    },
+                    "nextAllowedAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Present on HTTP 429. The next time this phone number can ask for a prediction.",
+                        "example": "2026-12-12T18:30:00.000Z"
                     }
                 }
             }
@@ -7601,6 +7782,153 @@
                     }
                 ],
                 "description": "Returns formatted project details, including location, community, images, specifications, amenities, and units."
+            }
+        },
+        "/property-prediction-api": {
+            "servers": [
+                {
+                    "url": "https://suspaprblmpanqllyewb.supabase.co/functions/v1",
+                    "description": "PropValue AI Prediction (Supabase Edge Function). This endpoint is not on the main API servers."
+                }
+            ],
+            "post": {
+                "tags": [
+                    "Property Prediction (AI)"
+                ],
+                "summary": "Predict current and future property value",
+                "description": "Send the property details as JSON. The API returns the estimated value today, the estimated value in the target year, price per sq. ft., growth percent and AI market signals.\n\n- Only POST returns a prediction. GET returns HTTP 405, because opening the URL in a browser sends GET.\n- OPTIONS is handled as a browser preflight check.\n- Call this endpoint from your server, never from the browser. Keep the API key on the server.\n- Rate limit: two predictions per phone number every six hours. The AI gateway can also return HTTP 429.\n- Prices are in BDT. Per sq. ft. prices are in BDT per sq. ft.",
+                "operationId": "predictPropertyValue",
+                "security": [
+                    {
+                        "propValueApiKey": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "x-api-key",
+                        "in": "header",
+                        "required": true,
+                        "description": "Private PropValue prediction key. Keep it on the server and share it only through a secure channel.",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "<PREDICTION_API_KEY>"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PropValuePredictionRequest"
+                            },
+                            "example": {
+                                "name": "Rahim Uddin",
+                                "phone": "01712345678",
+                                "location": "Bashundhara",
+                                "propertyType": "flat",
+                                "propertyCategory": "regular",
+                                "area": 1200,
+                                "builtYear": 2018,
+                                "bedrooms": 3,
+                                "bathrooms": 2,
+                                "targetYear": 2030
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Prediction calculated. Prices are in BDT.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PropValuePredictionResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "JSON validation failed. Check the field rules in the request schema.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PropValuePredictionError"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Missing or wrong x-api-key header.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PropValuePredictionError"
+                                }
+                            }
+                        }
+                    },
+                    "402": {
+                        "description": "AI credits are finished for the project.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PropValuePredictionError"
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Wrong method. Use POST. A browser sends GET and returns this error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PropValuePredictionError"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Rate limit reached: two predictions per phone number every six hours, or the AI gateway limit. Read nextAllowedAt when the response has it.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PropValuePredictionError"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Processing failure. Check the response and the backend logs.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PropValuePredictionError"
+                                }
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "Upstream AI connection failure.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PropValuePredictionError"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "Service not configured or not available.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PropValuePredictionError"
+                                }
+                            }
+                        }
+                    }
+                }
             }
         },
         "/register": {

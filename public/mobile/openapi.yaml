@@ -63,6 +63,10 @@
             "name": "Project Notices"
         },
         {
+            "name": "Property AI Assistant",
+            "description": "Public AI-powered real estate property assistant hosted on TPHL ERP (https://staging.thepremiumhomesltd.com/TPHL-ERP). Supports real-time project & flat search, Bangla/English Q&A, multi-turn conversation memory (server-side session_id or client-managed history), quick-reply suggestions, out-of-topic escalation, and in-chat consultation booking."
+        },
+        {
             "name": "Property Prediction (AI)",
             "description": "PropValue AI property value prediction. Runs on Supabase Edge Functions, not on the main API servers."
         },
@@ -3660,6 +3664,324 @@
                         "example": "2026-12-12T18:30:00.000Z"
                     }
                 }
+            },
+            "PropertyAiChatHistoryItem": {
+                "type": "object",
+                "required": [
+                    "role",
+                    "text"
+                ],
+                "properties": {
+                    "role": {
+                        "type": "string",
+                        "enum": [
+                            "user",
+                            "model",
+                            "assistant",
+                            "bot"
+                        ],
+                        "description": "Message sender role. `assistant` and `bot` are automatically normalized to `model`.",
+                        "example": "user"
+                    },
+                    "text": {
+                        "type": "string",
+                        "description": "Message text content. (`content` is also accepted as an alias for `text`.)",
+                        "example": "Show available 3 bedroom flats"
+                    }
+                }
+            },
+            "PropertyAiChatRequest": {
+                "type": "object",
+                "description": "Chat payload for Property AI Assistant. Send `{\"message\": \"init\"}` on screen/widget load to obtain a `session_id`, welcome text, and quick-reply `suggestions`. Send `{\"clear_history\": true, \"session_id\": \"...\"}` to reset conversation history.",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "maxLength": 1000,
+                        "description": "User message text (max 1000 characters). Special values: `\"init\"` returns the welcome payload + quick-reply suggestions without calling the LLM; `\"clear_session_history_request\"` clears session history. Required unless `clear_history` is `true`.",
+                        "example": "Apnader ki ki project ache?"
+                    },
+                    "session_id": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Optional server-side session identifier returned from previous responses (e.g. `pchat_...`). Preserves up to 20 turns for 24 hours. If omitted, a new `session_id` is generated automatically.",
+                        "example": "pchat_d0c19b074ad5fae8570af36a"
+                    },
+                    "language": {
+                        "type": "string",
+                        "enum": [
+                            "auto",
+                            "bn",
+                            "en"
+                        ],
+                        "default": "auto",
+                        "description": "Preferred response language: `auto` (detect from user message), `bn` (Bangla), or `en` (English).",
+                        "example": "auto"
+                    },
+                    "clear_history": {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "Set to `true` (with `session_id`) to clear stored server-side conversation history.",
+                        "example": false
+                    },
+                    "history": {
+                        "type": "array",
+                        "nullable": true,
+                        "description": "Optional client-managed conversation history (last 20 turns). When provided, overrides server-side file history for stateless clients.",
+                        "items": {
+                            "$ref": "#/components/schemas/PropertyAiChatHistoryItem"
+                        }
+                    }
+                }
+            },
+            "PropertyAiContactInfo": {
+                "type": "object",
+                "properties": {
+                    "brand": {
+                        "type": "string",
+                        "example": "The Premium Homes Ltd."
+                    },
+                    "phone": {
+                        "type": "string",
+                        "example": "+8801958253303"
+                    },
+                    "alt_phone": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": null
+                    },
+                    "email": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "info@thepremiumhomesltd.com"
+                    },
+                    "address": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "Dhaka, Bangladesh"
+                    },
+                    "call_link": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Ready-to-use `tel:` URI for Web/Mobile call buttons.",
+                        "example": "tel:+8801958253303"
+                    }
+                }
+            },
+            "PropertyAiReferencedProject": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 12
+                    },
+                    "name": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "The Olympus Opal Heights"
+                    },
+                    "slug": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "the-olympus-opal-heights"
+                    },
+                    "location": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "ATI Model Society"
+                    },
+                    "price_range": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "৳45 Lac - ৳65 Lac"
+                    },
+                    "available_flats": {
+                        "type": "integer",
+                        "nullable": true,
+                        "example": 14
+                    },
+                    "total_flats": {
+                        "type": "integer",
+                        "nullable": true,
+                        "example": 36
+                    }
+                }
+            },
+            "PropertyAiReferencedFlat": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 305
+                    },
+                    "project_id": {
+                        "type": "integer",
+                        "nullable": true,
+                        "example": 12
+                    },
+                    "project_name": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "The Olympus Opal Heights"
+                    },
+                    "flat_name": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "Flat 11-A"
+                    },
+                    "sqft": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "1270"
+                    },
+                    "bedroom": {
+                        "type": "integer",
+                        "nullable": true,
+                        "example": 3
+                    },
+                    "bathroom": {
+                        "type": "integer",
+                        "nullable": true,
+                        "example": 3
+                    },
+                    "floor_no": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "11"
+                    },
+                    "price_value": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "4823280"
+                    },
+                    "status": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "available"
+                    }
+                }
+            },
+            "PropertyAiConsultationBookingResult": {
+                "type": "object",
+                "description": "Included only when the AI automatically submits a consultation booking on the user’s behalf (after collecting name and phone/email in chat).",
+                "properties": {
+                    "submitted": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "Consultation booking submitted successfully."
+                    },
+                    "booking": {
+                        "type": "object",
+                        "nullable": true,
+                        "additionalProperties": true,
+                        "description": "Booking record returned by the consultancy-bookings API."
+                    }
+                }
+            },
+            "PropertyAiChatResponse": {
+                "type": "object",
+                "required": [
+                    "success",
+                    "session_id",
+                    "reply"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "session_id": {
+                        "type": "string",
+                        "description": "Persist this token on the client and send it back on subsequent turns for conversation memory.",
+                        "example": "pchat_d0c19b074ad5fae8570af36a"
+                    },
+                    "reply": {
+                        "type": "string",
+                        "description": "Markdown-formatted assistant reply text (Bangla or English).",
+                        "example": "আমাদের বর্তমানে সর্বমোট ৫৯টি প্রজেক্ট রয়েছে। আপনি কি নির্দিষ্ট কোনো এলাকা বা বাজেটের মধ্যে প্রজেক্ট খুঁজছেন?"
+                    },
+                    "out_of_topic": {
+                        "type": "boolean",
+                        "description": "True when the user asked a non-real-estate or restricted internal question.",
+                        "example": false
+                    },
+                    "action": {
+                        "type": "string",
+                        "enum": [
+                            "none",
+                            "contact_agent",
+                            "redirect_booking",
+                            "book_consultation"
+                        ],
+                        "description": "UI action hint: `none` (normal reply), `contact_agent` (show Call Agent CTA), `redirect_booking` (show Consultation/Call Booking CTA), `book_consultation` (in-chat consultation booking completed).",
+                        "example": "none"
+                    },
+                    "should_redirect": {
+                        "type": "boolean",
+                        "description": "When `true`, UI should prominently present a consultation booking CTA or agent contact button.",
+                        "example": false
+                    },
+                    "escalation_reason": {
+                        "type": "string",
+                        "nullable": true,
+                        "enum": [
+                            null,
+                            "off_topic",
+                            "booking_request",
+                            "agent_requested",
+                            "pricing_negotiation",
+                            "consultation_booked",
+                            "consultation_booking_failed",
+                            "rate_limited",
+                            "max_iterations",
+                            "config_error",
+                            "ai_error"
+                        ],
+                        "example": null
+                    },
+                    "contact": {
+                        "$ref": "#/components/schemas/PropertyAiContactInfo"
+                    },
+                    "data_referenced": {
+                        "type": "object",
+                        "description": "Structured real-time DB records referenced while generating the reply. Web/Mobile apps can render interactive project/flat cards directly from these arrays.",
+                        "properties": {
+                            "projects": {
+                                "type": "array",
+                                "maxItems": 10,
+                                "items": {
+                                    "$ref": "#/components/schemas/PropertyAiReferencedProject"
+                                }
+                            },
+                            "flats": {
+                                "type": "array",
+                                "maxItems": 15,
+                                "items": {
+                                    "$ref": "#/components/schemas/PropertyAiReferencedFlat"
+                                }
+                            }
+                        }
+                    },
+                    "suggestions": {
+                        "type": "array",
+                        "description": "Quick-reply starter prompts returned on `message: \"init\"` responses.",
+                        "items": {
+                            "type": "string"
+                        },
+                        "example": [
+                            "আমাদের সব প্রজেক্টের তালিকা দেখাও",
+                            "কোন কোন ফ্ল্যাট এখন খালি আছে?",
+                            "৩ বেডরুমের খালি ফ্ল্যাট দেখাও",
+                            "এজেন্টের সাথে কনসালটেশন বুক করতে চাই"
+                        ]
+                    },
+                    "consultation_booking": {
+                        "$ref": "#/components/schemas/PropertyAiConsultationBookingResult"
+                    }
+                }
             }
         }
     },
@@ -6156,6 +6478,20 @@
                             }
                         }
                     },
+                    "403": {
+                        "description": "Email address is not verified.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Please verify your email before logging in."
+                                }
+                            }
+                        }
+                    },
                     "422": {
                         "description": "Validation error, if applicable.",
                         "content": {
@@ -6176,20 +6512,6 @@
                                 "example": {
                                     "success": false,
                                     "message": "An unexpected server error occurred."
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "Email address is not verified.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                },
-                                "example": {
-                                    "success": false,
-                                    "message": "Please verify your email before logging in."
                                 }
                             }
                         }
@@ -6452,16 +6774,6 @@
                             }
                         }
                     },
-                    "500": {
-                        "description": "Server error while retrieving polls.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        }
-                    },
                     "401": {
                         "description": "Unauthenticated.",
                         "content": {
@@ -6472,6 +6784,16 @@
                                 "example": {
                                     "success": false,
                                     "message": "Unauthenticated. Bearer token is required."
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server error while retrieving polls.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
                                 }
                             }
                         }
@@ -6535,16 +6857,6 @@
                             }
                         }
                     },
-                    "500": {
-                        "description": "Server error while retrieving project polls.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        }
-                    },
                     "401": {
                         "description": "Unauthenticated.",
                         "content": {
@@ -6555,6 +6867,16 @@
                                 "example": {
                                     "success": false,
                                     "message": "Unauthenticated. Bearer token is required."
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server error while retrieving project polls.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
                                 }
                             }
                         }
@@ -6703,6 +7025,20 @@
                             }
                         }
                     },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Unauthenticated. Bearer token is required."
+                                }
+                            }
+                        }
+                    },
                     "404": {
                         "description": "Poll not found.",
                         "content": {
@@ -6723,20 +7059,6 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ApiError"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthenticated.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                },
-                                "example": {
-                                    "success": false,
-                                    "message": "Unauthenticated. Bearer token is required."
                                 }
                             }
                         }
@@ -10541,6 +10863,313 @@
                                             }
                                         }
                                     }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/property-ai-chat": {
+            "servers": [
+                {
+                    "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP",
+                    "description": "Staging TPHL ERP Server"
+                },
+                {
+                    "url": "https://thepremiumhomesltd.com/TPHL-ERP",
+                    "description": "Production TPHL ERP Server"
+                }
+            ],
+            "post": {
+                "tags": [
+                    "Property AI Assistant"
+                ],
+                "summary": "Send Message to Property AI Assistant",
+                "description": "Public REST API for Website and Mobile App **Property AI Assistant** (separate from `Property Prediction (AI)`).\n\n### Endpoints & Servers\n- **Staging:** `POST https://staging.thepremiumhomesltd.com/TPHL-ERP/api/property-ai-chat`\n- **Production:** `POST https://thepremiumhomesltd.com/TPHL-ERP/api/property-ai-chat`\n- **Auth:** None required (`public` endpoint). CORS enabled (`Access-Control-Allow-Origin: *`, `OPTIONS` preflight returns `204 No Content`).\n- **Content-Type:** `application/json` (also accepts `application/x-www-form-urlencoded`).\n- **Rate Limit:** **30 requests / 60 seconds** per client IP (returns HTTP `429` with `escalation_reason: \"rate_limited\"`).\n\n### Recommended Web & Mobile Integration Flow\n1. **On Chat Open (`init`):** Send `{\"message\": \"init\", \"language\": \"auto\"}` to receive a `session_id`, welcome greeting, and clickable `suggestions`.\n2. **On User Message:** Persist `session_id` (24-hour TTL, last 20 turns) in `localStorage` / `SharedPreferences` and send it on every turn. For stateless apps, omit `session_id` and pass `history: [{role, text}, ...]` (up to 20 turns).\n3. **Render Reply & Structured Property Cards:** Render `reply` as Markdown. If `data_referenced.projects` or `data_referenced.flats` are non-empty, render interactive project/flat cards below the message.\n4. **Handle UI Actions (`action`):**\n   - `none`: Standard informational reply.\n   - `contact_agent`: Show a Call Agent button using `contact.call_link` (`tel:...`) and `contact.phone`.\n   - `redirect_booking`: Show a Consultation / Call Booking CTA (when `should_redirect` is `true`).\n   - `book_consultation`: AI has automatically submitted a consultation booking in chat — show confirmation badge using `consultation_booking`.\n5. **Reset Conversation:** Send `{\"clear_history\": true, \"session_id\": \"...\"}` (or `{\"message\": \"clear_session_history_request\", \"session_id\": \"...\"}`).\n\n### Quick Example — Web (JavaScript / React)\n```js\nconst API_URL = \"https://staging.thepremiumhomesltd.com/TPHL-ERP/api/property-ai-chat\";\n\n// 1. Initialize chat on widget open\nconst initRes = await fetch(API_URL, {\n  method: \"POST\",\n  headers: { \"Content-Type\": \"application/json\" },\n  body: JSON.stringify({ message: \"init\", language: \"bn\" })\n}).then(r => r.json());\nconst sessionId = initRes.session_id;\n\n// 2. Send user message\nconst chatRes = await fetch(API_URL, {\n  method: \"POST\",\n  headers: { \"Content-Type\": \"application/json\" },\n  body: JSON.stringify({ message: \"3 bedroom flat ache?\", session_id: sessionId, language: \"auto\" })\n}).then(r => r.json());\n```\n\n### Quick Example — Mobile (Flutter / Dart)\n```dart\nfinal res = await http.post(\n  Uri.parse(\"https://staging.thepremiumhomesltd.com/TPHL-ERP/api/property-ai-chat\"),\n  headers: {\"Content-Type\": \"application/json\"},\n  body: jsonEncode({\"message\": userText, \"session_id\": sessionId, \"language\": \"auto\"}),\n);\nfinal data = jsonDecode(res.body);\n// Render data[\"reply\"], data[\"data_referenced\"][\"projects\"], data[\"data_referenced\"][\"flats\"]\n```",
+                "operationId": "propertyAiChat",
+                "security": [],
+                "requestBody": {
+                    "required": true,
+                    "description": "Property AI chat message, initialization, or history-clear payload.",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PropertyAiChatRequest"
+                            },
+                            "examples": {
+                                "initWelcome": {
+                                    "summary": "1. Initialize chat (Welcome + Suggestions)",
+                                    "value": {
+                                        "message": "init",
+                                        "language": "bn"
+                                    }
+                                },
+                                "projectInquiryBn": {
+                                    "summary": "2. Project inquiry (Bangla / Banglish)",
+                                    "value": {
+                                        "message": "Apnader ki ki project ache?",
+                                        "session_id": "pchat_d0c19b074ad5fae8570af36a",
+                                        "language": "auto"
+                                    }
+                                },
+                                "flatSearchEn": {
+                                    "summary": "3. Available flat search (English)",
+                                    "value": {
+                                        "message": "Do you have any available 3 bedroom flats?",
+                                        "session_id": "pchat_d0c19b074ad5fae8570af36a",
+                                        "language": "en"
+                                    }
+                                },
+                                "statelessWithHistory": {
+                                    "summary": "4. Stateless request with client-managed history",
+                                    "value": {
+                                        "message": "What is the price of Flat 11-A?",
+                                        "language": "en",
+                                        "history": [
+                                            {
+                                                "role": "user",
+                                                "text": "Do you have 3 bedroom flats?"
+                                            },
+                                            {
+                                                "role": "model",
+                                                "text": "Yes, we have 3-bedroom flats in The Olympus Opal Heights including Flat 11-A."
+                                            }
+                                        ]
+                                    }
+                                },
+                                "clearHistory": {
+                                    "summary": "5. Clear session chat history",
+                                    "value": {
+                                        "clear_history": true,
+                                        "session_id": "pchat_d0c19b074ad5fae8570af36a",
+                                        "language": "bn"
+                                    }
+                                }
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PropertyAiChatRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "AI reply, welcome payload, or history-cleared confirmation.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PropertyAiChatResponse"
+                                },
+                                "examples": {
+                                    "welcomeInit": {
+                                        "summary": "Welcome / init response",
+                                        "value": {
+                                            "success": true,
+                                            "session_id": "pchat_d0c19b074ad5fae8570af36a",
+                                            "reply": "আসসালামু আলাইকুম! আমি আপনার প্রপার্টি AI অ্যাসিস্ট্যান্ট। আমাদের যেকোনো প্রজেক্ট, লোকেশন, খালি ফ্ল্যাট, সাইজ বা দাম সম্পর্কে আমাকে জিজ্ঞাসা করতে পারেন।",
+                                            "out_of_topic": false,
+                                            "action": "none",
+                                            "should_redirect": false,
+                                            "escalation_reason": null,
+                                            "contact": {
+                                                "brand": "The Premium Homes Ltd.",
+                                                "phone": "+8801958253303",
+                                                "alt_phone": null,
+                                                "email": "info@thepremiumhomesltd.com",
+                                                "address": "Dhaka, Bangladesh",
+                                                "call_link": "tel:+8801958253303"
+                                            },
+                                            "data_referenced": {
+                                                "projects": [],
+                                                "flats": []
+                                            },
+                                            "suggestions": [
+                                                "আমাদের সব প্রজেক্টের তালিকা দেখাও",
+                                                "কোন কোন ফ্ল্যাট এখন খালি আছে?",
+                                                "৩ বেডরুমের খালি ফ্ল্যাট দেখাও",
+                                                "এজেন্টের সাথে কনসালটেশন বুক করতে চাই"
+                                            ]
+                                        }
+                                    },
+                                    "flatSearchReply": {
+                                        "summary": "Flat search response with referenced records",
+                                        "value": {
+                                            "success": true,
+                                            "session_id": "pchat_d0c19b074ad5fae8570af36a",
+                                            "reply": "Yes, we have several 3-bedroom flats available in **The Olympus Opal Heights** (ATI Model Society):\n\n* **Flat 11-A:** 1,270 sqft, Price: ৳4,823,280\n* **Flat 11-B:** 1,250 sqft, Price: ৳4,745,000",
+                                            "out_of_topic": false,
+                                            "action": "none",
+                                            "should_redirect": false,
+                                            "escalation_reason": null,
+                                            "contact": {
+                                                "brand": "The Premium Homes Ltd.",
+                                                "phone": "+8801958253303",
+                                                "alt_phone": null,
+                                                "email": "info@thepremiumhomesltd.com",
+                                                "address": "Dhaka, Bangladesh",
+                                                "call_link": "tel:+8801958253303"
+                                            },
+                                            "data_referenced": {
+                                                "projects": [
+                                                    {
+                                                        "id": 12,
+                                                        "name": "The Olympus Opal Heights",
+                                                        "slug": "the-olympus-opal-heights",
+                                                        "location": "ATI Model Society",
+                                                        "price_range": null,
+                                                        "available_flats": 14,
+                                                        "total_flats": 36
+                                                    }
+                                                ],
+                                                "flats": [
+                                                    {
+                                                        "id": 305,
+                                                        "project_id": 12,
+                                                        "project_name": "The Olympus Opal Heights",
+                                                        "flat_name": "Flat 11-A",
+                                                        "sqft": "1270",
+                                                        "bedroom": 3,
+                                                        "bathroom": 3,
+                                                        "floor_no": "11",
+                                                        "price_value": "4823280",
+                                                        "status": "available"
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "outOfTopicEscalation": {
+                                        "summary": "Out-of-topic guardrail escalation",
+                                        "value": {
+                                            "success": true,
+                                            "session_id": "pchat_d0c19b074ad5fae8570af36a",
+                                            "reply": "I am sorry, but I can only assist with information regarding our real estate projects and flats. For any other inquiries, please contact our official agent at +8801958253303.",
+                                            "out_of_topic": true,
+                                            "action": "redirect_booking",
+                                            "should_redirect": true,
+                                            "escalation_reason": "off_topic",
+                                            "contact": {
+                                                "brand": "The Premium Homes Ltd.",
+                                                "phone": "+8801958253303",
+                                                "alt_phone": null,
+                                                "email": "info@thepremiumhomesltd.com",
+                                                "address": "Dhaka, Bangladesh",
+                                                "call_link": "tel:+8801958253303"
+                                            },
+                                            "data_referenced": {
+                                                "projects": [],
+                                                "flats": []
+                                            }
+                                        }
+                                    },
+                                    "consultationBooked": {
+                                        "summary": "In-chat consultation booking submitted",
+                                        "value": {
+                                            "success": true,
+                                            "session_id": "pchat_d0c19b074ad5fae8570af36a",
+                                            "reply": "ধন্যবাদ! আপনার কনসালটেশন বুকিং রিকোয়েস্টটি সফলভাবে সাবমিট হয়েছে। আমাদের একজন প্রতিনিধি শীঘ্রই আপনার সাথে যোগাযোগ করবেন।",
+                                            "out_of_topic": false,
+                                            "action": "book_consultation",
+                                            "should_redirect": false,
+                                            "escalation_reason": "consultation_booked",
+                                            "contact": {
+                                                "brand": "The Premium Homes Ltd.",
+                                                "phone": "+8801958253303",
+                                                "alt_phone": null,
+                                                "email": "info@thepremiumhomesltd.com",
+                                                "address": "Dhaka, Bangladesh",
+                                                "call_link": "tel:+8801958253303"
+                                            },
+                                            "data_referenced": {
+                                                "projects": [],
+                                                "flats": []
+                                            },
+                                            "consultation_booking": {
+                                                "submitted": true,
+                                                "message": "Consultation booking submitted successfully.",
+                                                "booking": {
+                                                    "id": 101,
+                                                    "name": "Rahim Uddin",
+                                                    "phone": "01700000000"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "historyCleared": {
+                                        "summary": "Session history cleared",
+                                        "value": {
+                                            "success": true,
+                                            "session_id": "pchat_d0c19b074ad5fae8570af36a",
+                                            "reply": "চ্যাট হিস্টোরি ক্লিয়ার করা হয়েছে।"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Validation error (empty message or exceeds 1000 characters).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "examples": {
+                                    "emptyMessage": {
+                                        "summary": "Empty message",
+                                        "value": {
+                                            "success": false,
+                                            "message": "Message cannot be empty."
+                                        }
+                                    },
+                                    "messageTooLong": {
+                                        "summary": "Message exceeds 1000 characters",
+                                        "value": {
+                                            "success": false,
+                                            "message": "Message is too long (max 1000 characters)."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Method not allowed (only POST and OPTIONS are supported).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Method not allowed. Send a POST request with JSON body: {\"message\": \"...\"}"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Rate limit exceeded (max 30 requests per 60 seconds per IP).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PropertyAiChatResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Database connection unavailable.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Database connection is unavailable."
                                 }
                             }
                         }

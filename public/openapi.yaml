@@ -10523,7 +10523,7 @@
                     "Users"
                 ],
                 "summary": "Upload and update profile photo",
-                "description": "Uploads a profile photo (jpeg, png, jpg, webp; max 2MB) to the public storage disk (profile-photos/), deletes any previously stored photo, and returns the updated user_id, path, and URL. Pass user_id to target a specific user (defaults to the authenticated user if omitted).",
+                "description": "Uploads a profile photo (jpeg, png, jpg, webp; max 2MB) to the public storage disk (profile-photos/), deletes any previously stored photo, and returns the updated user_id, path, and URL.",
                 "operationId": "post_profile_photo",
                 "security": [
                     {
@@ -10537,12 +10537,13 @@
                             "schema": {
                                 "type": "object",
                                 "required": [
+                                    "user_id",
                                     "photo"
                                 ],
                                 "properties": {
                                     "user_id": {
                                         "type": "string",
-                                        "description": "User UUID/ID to update (optional; falls back to the authenticated user if omitted)"
+                                        "description": "User UUID/ID to update"
                                     },
                                     "photo": {
                                         "type": "string",

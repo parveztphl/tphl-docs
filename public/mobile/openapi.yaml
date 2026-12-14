@@ -1354,12 +1354,14 @@
                     "email": {
                         "type": "string",
                         "format": "email",
-                        "example": "client@example.com"
+                        "default": "demo-user@dpremiumhomes.com",
+                        "example": "demo-user@dpremiumhomes.com"
                     },
                     "password": {
                         "type": "string",
                         "format": "password",
-                        "example": "SecretPassword123"
+                        "default": "user123",
+                        "example": "user123"
                     }
                 }
             },

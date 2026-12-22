@@ -1,0 +1,1480 @@
+{
+    "openapi": "3.0.3",
+    "info": {
+        "title": "TPHL Team API Documentation",
+        "version": "2.0.0",
+        "description": "API reference for the TPHL Team module by The Premium Homes Ltd. Supports Staging and Production environments with interactive testing and demo account authentication."
+    },
+    "servers": [
+        {
+            "url": "https://api.dpremiumhomes.com/v1/staging",
+            "description": "Staging Server"
+        },
+        {
+            "url": "https://api.dpremiumhomes.com/api",
+            "description": "Production Server"
+        }
+    ],
+    "tags": [
+        {
+            "name": "Authentication",
+            "description": "User authentication, registration, email OTP verification, social login, password management, and session revocation endpoints."
+        }
+    ],
+    "components": {
+        "securitySchemes": {
+            "bearerAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "Laravel Sanctum token or Legacy ERP Base64 Bearer token",
+                "description": "Pass Authorization: Bearer <token> obtained from POST /login, POST /auth/social-login, POST /verify-otp, POST /admin/login, or legacy /get-user.php?action=authenticate-user."
+            }
+        },
+        "schemas": {
+            "ApiError": {
+                "type": "object",
+                "required": [
+                    "success",
+                    "message"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Resource not found."
+                    }
+                }
+            },
+            "ApiMessageResponse": {
+                "type": "object",
+                "properties": {
+                    "success": {
+                        "type": "boolean"
+                    },
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "success",
+                    "message"
+                ]
+            },
+            "AuthUser": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "name",
+                    "is_client",
+                    "isClient",
+                    "is_verified",
+                    "isVerified"
+                ],
+                "properties": {
+                    "id": {
+                        "oneOf": [
+                            {
+                                "type": "string",
+                                "format": "uuid",
+                                "example": "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"
+                            },
+                            {
+                                "type": "integer",
+                                "example": 15362
+                            }
+                        ],
+                        "description": "UUID string for MySQL registered/social users, or integer lead_id for ERP clients."
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "John Doe"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "nullable": true,
+                        "example": "client@example.com"
+                    },
+                    "phone": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "+8801700000000"
+                    },
+                    "avatar": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "https://lh3.googleusercontent.com/a/example"
+                    },
+                    "provider": {
+                        "type": "string",
+                        "nullable": true,
+                        "enum": [
+                            "google",
+                            "facebook"
+                        ]
+                    },
+                    "is_client": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "isClient": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "is_verified": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "isVerified": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "profile_photo": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "https://api.dpremiumhomes.com/storage/profile-photos/example-filename.jpg"
+                    },
+                    "savedProperties": {
+                        "type": "array",
+                        "description": "Included for ERP clients with booked/owned flats.",
+                        "items": {
+                            "$ref": "#/components/schemas/OwnedFlat"
+                        }
+                    }
+                }
+            },
+            "ChangePasswordRequest": {
+                "type": "object",
+                "required": [
+                    "current_password",
+                    "password",
+                    "password_confirmation"
+                ],
+                "properties": {
+                    "current_password": {
+                        "type": "string",
+                        "format": "password",
+                        "example": "OldSecret123!"
+                    },
+                    "password": {
+                        "type": "string",
+                        "format": "password",
+                        "minLength": 8,
+                        "example": "NewSecret456!"
+                    },
+                    "password_confirmation": {
+                        "type": "string",
+                        "format": "password",
+                        "minLength": 8,
+                        "example": "NewSecret456!"
+                    }
+                }
+            },
+            "ForgotPasswordRequest": {
+                "type": "object",
+                "required": [
+                    "email"
+                ],
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "user@example.com"
+                    }
+                }
+            },
+            "ForgotPasswordResponse": {
+                "type": "object",
+                "required": [
+                    "success",
+                    "message",
+                    "data"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "A 6-digit password reset code has been sent to your email."
+                    },
+                    "data": {
+                        "type": "object",
+                        "required": [
+                            "email"
+                        ],
+                        "properties": {
+                            "email": {
+                                "type": "string",
+                                "format": "email",
+                                "example": "user@example.com"
+                            }
+                        }
+                    }
+                }
+            },
+            "LogoutRequest": {
+                "type": "object",
+                "properties": {
+                    "all_devices": {
+                        "type": "boolean",
+                        "default": false,
+                        "example": false,
+                        "description": "If true, revokes all active tokens across all devices; otherwise revokes only the current Bearer token."
+                    }
+                }
+            },
+            "OwnedFlat": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 21
+                    },
+                    "slug": {
+                        "type": "string",
+                        "example": "the-premium-dream-palace"
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "The Premium Dream Palace"
+                    },
+                    "location": {
+                        "type": "string",
+                        "example": "Ashulia Model Town"
+                    },
+                    "image": {
+                        "type": "string"
+                    },
+                    "flatNo": {
+                        "type": "string",
+                        "example": "9-A"
+                    },
+                    "flatSize": {
+                        "type": "string",
+                        "example": "1600 sqft"
+                    },
+                    "size_sqft": {
+                        "type": "number",
+                        "nullable": true,
+                        "example": 1600
+                    },
+                    "sqft": {
+                        "type": "number",
+                        "nullable": true,
+                        "example": 1600
+                    },
+                    "bedrooms": {
+                        "type": "integer",
+                        "nullable": true,
+                        "example": 3
+                    },
+                    "bathrooms": {
+                        "type": "integer",
+                        "nullable": true,
+                        "example": 3
+                    },
+                    "balcony": {
+                        "type": "integer",
+                        "nullable": true,
+                        "example": 2
+                    },
+                    "price": {
+                        "type": "string",
+                        "example": "5,130,000"
+                    },
+                    "total_payable": {
+                        "type": "string",
+                        "example": "5,130,000"
+                    },
+                    "partial_payment": {
+                        "type": "string",
+                        "example": "2,038,987"
+                    },
+                    "due_payment": {
+                        "type": "string",
+                        "example": "3,091,013"
+                    }
+                }
+            },
+            "RegisterRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "example": "John Doe"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 255,
+                        "example": "john@example.com"
+                    },
+                    "phone": {
+                        "type": "string",
+                        "maxLength": 50,
+                        "example": "+8801XXXXXXXXX"
+                    },
+                    "password": {
+                        "type": "string",
+                        "minLength": 8,
+                        "format": "password",
+                        "example": "StrongPass123"
+                    },
+                    "purposes": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "nullable": true,
+                        "example": "Buying a property"
+                    }
+                },
+                "required": [
+                    "name",
+                    "email",
+                    "phone",
+                    "password"
+                ]
+            },
+            "RegisterResponse": {
+                "type": "object",
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Registration successful. A 6-digit verification code has been sent to your email."
+                    },
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "email": {
+                                "type": "string",
+                                "format": "email"
+                            }
+                        },
+                        "required": [
+                            "email"
+                        ]
+                    }
+                },
+                "required": [
+                    "success",
+                    "message",
+                    "data"
+                ]
+            },
+            "ResendOtpRequest": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "john@example.com"
+                    }
+                },
+                "required": [
+                    "email"
+                ]
+            },
+            "ResetPasswordRequest": {
+                "type": "object",
+                "required": [
+                    "email",
+                    "otp",
+                    "password",
+                    "password_confirmation"
+                ],
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "user@example.com"
+                    },
+                    "otp": {
+                        "type": "string",
+                        "minLength": 6,
+                        "maxLength": 6,
+                        "pattern": "^[0-9]{6}$",
+                        "example": "123456"
+                    },
+                    "password": {
+                        "type": "string",
+                        "format": "password",
+                        "minLength": 8,
+                        "example": "NewSecret123!"
+                    },
+                    "password_confirmation": {
+                        "type": "string",
+                        "format": "password",
+                        "minLength": 8,
+                        "example": "NewSecret123!"
+                    }
+                }
+            },
+            "SocialLoginRequest": {
+                "type": "object",
+                "required": [
+                    "provider",
+                    "token"
+                ],
+                "properties": {
+                    "provider": {
+                        "type": "string",
+                        "enum": [
+                            "google",
+                            "facebook"
+                        ],
+                        "example": "google"
+                    },
+                    "token": {
+                        "type": "string",
+                        "description": "Google ID token (id_token) or Facebook user access token (access_token). Also accepts id_token or access_token keys as aliases.",
+                        "example": "eyJhbGciOiJSUzI1NiIsImtpZCI6Ij..."
+                    }
+                }
+            },
+            "SocialLoginResponse": {
+                "type": "object",
+                "required": [
+                    "success",
+                    "message",
+                    "token",
+                    "is_new_user",
+                    "user"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Authentication successful."
+                    },
+                    "token": {
+                        "type": "string",
+                        "example": "15|aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789"
+                    },
+                    "is_new_user": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "user": {
+                        "$ref": "#/components/schemas/AuthUser"
+                    }
+                }
+            },
+            "UserLoginRequest": {
+                "type": "object",
+                "required": [
+                    "email",
+                    "password"
+                ],
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "default": "demo-user@dpremiumhomes.com",
+                        "example": "demo-user@dpremiumhomes.com"
+                    },
+                    "password": {
+                        "type": "string",
+                        "format": "password",
+                        "default": "user123",
+                        "example": "user123"
+                    }
+                }
+            },
+            "UserLoginResponse": {
+                "type": "object",
+                "required": [
+                    "success",
+                    "message"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Authentication successful."
+                    },
+                    "token": {
+                        "type": "string",
+                        "description": "Bearer token to pass in Authorization: Bearer <token> (Laravel Sanctum token for MySQL users, or legacy Base64 JSON token for ERP clients).",
+                        "example": "12|aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789"
+                    },
+                    "user": {
+                        "$ref": "#/components/schemas/AuthUser"
+                    }
+                }
+            },
+            "ValidationErrorResponse": {
+                "type": "object",
+                "required": [
+                    "success",
+                    "message",
+                    "errors"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Validation failed."
+                    },
+                    "errors": {
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            },
+            "VerifyForgotPasswordOtpRequest": {
+                "type": "object",
+                "required": [
+                    "email",
+                    "otp"
+                ],
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "user@example.com"
+                    },
+                    "otp": {
+                        "type": "string",
+                        "minLength": 6,
+                        "maxLength": 6,
+                        "pattern": "^[0-9]{6}$",
+                        "example": "123456"
+                    }
+                }
+            },
+            "VerifyOtpRequest": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email"
+                    },
+                    "otp": {
+                        "type": "string",
+                        "minLength": 6,
+                        "maxLength": 6,
+                        "pattern": "^[0-9]{6}$",
+                        "example": "123456"
+                    }
+                },
+                "required": [
+                    "email",
+                    "otp"
+                ]
+            },
+            "VerifyOtpResponse": {
+                "type": "object",
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Email verified successfully!"
+                    },
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "token": {
+                                "type": "string"
+                            },
+                            "user": {
+                                "$ref": "#/components/schemas/AuthUser"
+                            }
+                        },
+                        "required": [
+                            "token",
+                            "user"
+                        ]
+                    }
+                },
+                "required": [
+                    "success",
+                    "message",
+                    "data"
+                ]
+            }
+        }
+    },
+    "paths": {
+        "/login": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Authenticate User",
+                "operationId": "post_login",
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserLoginResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request, if returned by this endpoint.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Bad request."
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated or invalid credentials, if applicable.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Unauthenticated. Bearer token is required."
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Email address is not verified.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Please verify your email before logging in."
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error, if applicable.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server error, if returned by the API.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "An unexpected server error occurred."
+                                }
+                            }
+                        }
+                    }
+                },
+                "requestBody": {
+                    "description": "JSON payload",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UserLoginRequest"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/register": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Register a user and send an email OTP",
+                "operationId": "registerUser",
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RegisterResponse"
+                                }
+                            }
+                        }
+                    },
+                    "201": {
+                        "description": "Registration successful.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RegisterResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RegisterRequest"
+                            }
+                        }
+                    }
+                },
+                "description": "Requires name, email, phone, and password (minimum 8 characters). purposes is optional. OTP expires after 10 minutes."
+            }
+        },
+        "/verify-otp": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Verify email OTP and issue an authentication token",
+                "operationId": "verifyEmailOtp",
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/VerifyOtpResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "OTP is invalid, missing, or expired.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Bad request."
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "User not found.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Resource not found."
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/VerifyOtpRequest"
+                            }
+                        }
+                    }
+                },
+                "description": "OTP must be a 6-digit code. Successful verification marks the user as verified, deletes OTP records, and returns a Sanctum token."
+            }
+        },
+        "/resend-otp": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Resend email verification OTP",
+                "operationId": "resendEmailOtp",
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiMessageResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "User not found or already verified.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Bad request."
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Wait at least 60 seconds before requesting another code.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Too many requests. Please try again later."
+                                }
+                            }
+                        }
+                    }
+                },
+                "description": "Request body: JSON { email }. The resend endpoint enforces a 60-second cooldown; the new OTP expires after 10 minutes.",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ResendOtpRequest"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/social-login": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Google / Facebook Social Login",
+                "description": "Verifies a Google ID token or Facebook user access token server-side, auto-registers or links the user as verified, and issues a Laravel Sanctum bearer token for Web & Mobile access.",
+                "operationId": "post_auth_social_login",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SocialLoginRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Authentication successful.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SocialLoginResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid, expired, or unverified provider token.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Invalid or expired Google token."
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Email already linked to a different account on this provider.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "This email is already linked to another google account."
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Rate limit exceeded.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Too many requests. Please try again later."
+                                }
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "Provider verification endpoint unavailable.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Unable to verify Google token at the moment."
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/logout": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Logout user and revoke Sanctum token",
+                "description": "Revokes the current Bearer token by default, or all active user tokens across all devices when all_devices is true.",
+                "operationId": "post_logout",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LogoutRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Logged out successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiMessageResponse"
+                                },
+                                "example": {
+                                    "success": true,
+                                    "message": "Logged out successfully."
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Unauthenticated. Bearer token is required."
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/forgot-password": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Send password reset OTP",
+                "description": "Sends a 6-digit password reset OTP valid for 10 minutes to the registered email (60-second resend cooldown).",
+                "operationId": "post_forgot_password",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ForgotPasswordRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OTP sent successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ForgotPasswordResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "User not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "User not found."
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Cooldown active (wait 60 seconds)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Please wait before requesting a new password reset code."
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/forgot-password/verify-otp": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Verify password reset OTP",
+                "description": "Validates that the 6-digit OTP is valid and unexpired without deleting it, so the client can proceed to POST /reset-password.",
+                "operationId": "post_forgot_password_verify_otp",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/VerifyForgotPasswordOtpRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OTP verified successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ForgotPasswordResponse"
+                                },
+                                "example": {
+                                    "success": true,
+                                    "message": "OTP verified successfully. You may now reset your password.",
+                                    "data": {
+                                        "email": "user@example.com"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid or expired password reset code",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Invalid or expired password reset code."
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "User not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "User not found."
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/reset-password": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Reset password with OTP",
+                "description": "Verifies the 6-digit OTP, updates the password, deletes the OTP record, and revokes all existing Sanctum tokens for the user.",
+                "operationId": "post_reset_password",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ResetPasswordRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Password reset successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiMessageResponse"
+                                },
+                                "example": {
+                                    "success": true,
+                                    "message": "Password has been reset successfully."
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid or expired password reset code",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Invalid or expired password reset code."
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "User not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "User not found."
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/change-password": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Change authenticated user's password",
+                "description": "Verifies the current password before updating to the new password (minimum 8 characters, must differ from current password).",
+                "operationId": "post_change_password",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ChangePasswordRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Password changed successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiMessageResponse"
+                                },
+                                "example": {
+                                    "success": true,
+                                    "message": "Password changed successfully."
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Current password is incorrect",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Current password is incorrect."
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Unauthenticated. Bearer token is required."
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/account-delete-request.php": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Execute this endpoint",
+                "operationId": "post_account_delete_request_php",
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Delete request submitted."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad request, if returned by this endpoint.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Bad request."
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated or invalid credentials, if applicable.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Unauthenticated. Bearer token is required."
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error, if applicable.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server error, if returned by the API.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "An unexpected server error occurred."
+                                }
+                            }
+                        }
+                    }
+                },
+                "requestBody": {
+                    "description": "JSON payload",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "user_id"
+                                ],
+                                "properties": {
+                                    "user_id": {
+                                        "type": "string",
+                                        "example": "usr_123"
+                                    },
+                                    "reason": {
+                                        "type": "string",
+                                        "example": "No longer required"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        }
+    }
+}

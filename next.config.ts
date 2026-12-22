@@ -43,6 +43,15 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        source: "/tphl-team/openapi.yaml",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=0, must-revalidate",
+          },
+        ],
+      },
     ];
   },
 

@@ -7,10 +7,6 @@
     },
     "servers": [
         {
-            "url": "http://localhost:8000/api",
-            "description": "Local Server (php artisan serve)"
-        },
-        {
             "url": "https://api.dpremiumhomes.com/v1/staging",
             "description": "Staging Server"
         },
@@ -36,6 +32,18 @@
                 "scheme": "bearer",
                 "bearerFormat": "Laravel Sanctum token, JWT (POST /team/login), or Legacy ERP Base64 Bearer token",
                 "description": "Pass Authorization: Bearer <token> obtained from POST /login, POST /auth/social-login, POST /verify-otp, POST /team/login, POST /admin/login, or legacy /get-user.php?action=authenticate-user."
+            },
+            "phpSessionCookie": {
+                "type": "apiKey",
+                "in": "cookie",
+                "name": "PHPSESSID",
+                "description": "PHP session cookie obtained after logging in."
+            },
+            "erpAuthTokenCookie": {
+                "type": "apiKey",
+                "in": "cookie",
+                "name": "erp_auth_token",
+                "description": "HttpOnly JWT auth cookie issued by TPHL-ERP on login."
             }
         },
         "schemas": {
@@ -1535,6 +1543,62 @@
                                 "example": {
                                     "success": false,
                                     "message": "Unauthenticated. Bearer token is required."
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "get": {
+                "tags": [
+                    "TPHL Teams"
+                ],
+                "summary": "TPHL Team Logout",
+                "description": "Logs out the current TPHL-ERP session. Updates user_activity_logs.last_active_time and users.last_logout, clears the erp_auth_token cookie, destroys the PHP session, and redirects (302) to /TPHL-ERP/admin-login. Note: browsers restrict manually setting the Cookie header in Swagger UI Try it out; use curl or an authenticated browser session to test.",
+                "operationId": "get_team_logout",
+                "security": [
+                    {
+                        "phpSessionCookie": [],
+                        "erpAuthTokenCookie": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "PHPSESSID",
+                        "in": "cookie",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "<YOUR_PHPSESSID>",
+                        "description": "PHP session ID cookie."
+                    },
+                    {
+                        "name": "erp_auth_token",
+                        "in": "cookie",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "<YOUR_ERP_AUTH_TOKEN>",
+                        "description": "ERP JWT authentication cookie."
+                    }
+                ],
+                "responses": {
+                    "302": {
+                        "description": "Logged out successfully; session destroyed, erp_auth_token cookie cleared, and redirected to /TPHL-ERP/admin-login.",
+                        "headers": {
+                            "Location": {
+                                "description": "Redirect target after logout.",
+                                "schema": {
+                                    "type": "string",
+                                    "example": "/TPHL-ERP/admin-login"
+                                }
+                            },
+                            "Set-Cookie": {
+                                "description": "Clears the erp_auth_token cookie.",
+                                "schema": {
+                                    "type": "string"
                                 }
                             }
                         }

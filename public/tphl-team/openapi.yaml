@@ -649,7 +649,7 @@
                 "properties": {
                     "login": {
                         "type": "string",
-                        "description": "Username or email address of the TPHL team member.",
+                        "description": "**Required.** Username or email address of the TPHL team member.",
                         "default": "paul.tphl@gmail.com",
                         "example": "paul.tphl@gmail.com"
                     },
@@ -657,7 +657,8 @@
                         "type": "string",
                         "format": "password",
                         "default": "Paul@12345",
-                        "example": "Paul@12345"
+                        "example": "Paul@12345",
+                        "description": "**Required.** Account password of the TPHL team member."
                     }
                 }
             },
@@ -964,7 +965,8 @@
                     "email": {
                         "type": "string",
                         "format": "email",
-                        "example": "paul.tphl@gmail.com"
+                        "example": "paul.tphl@gmail.com",
+                        "description": "**Required.** Registered email address of the team member."
                     }
                 }
             },
@@ -1020,13 +1022,14 @@
                     "email": {
                         "type": "string",
                         "format": "email",
-                        "example": "paul.tphl@gmail.com"
+                        "example": "paul.tphl@gmail.com",
+                        "description": "**Required.** Registered email address of the team member."
                     },
                     "otp": {
                         "type": "string",
                         "pattern": "^\\d{6}$",
                         "example": "123456",
-                        "description": "6-digit numeric OTP sent to email."
+                        "description": "**Required.** 6-digit numeric OTP sent to email."
                     }
                 }
             },
@@ -1086,24 +1089,28 @@
                     "email": {
                         "type": "string",
                         "format": "email",
-                        "example": "paul.tphl@gmail.com"
+                        "example": "paul.tphl@gmail.com",
+                        "description": "**Required.** Registered email address of the team member."
                     },
                     "reset_token": {
                         "type": "string",
                         "pattern": "^[a-f0-9]{64}$",
-                        "example": "<64-char-hex-token>"
+                        "example": "<64-char-hex-token>",
+                        "description": "**Required.** 64-character hex reset token returned from verify-otp."
                     },
                     "password": {
                         "type": "string",
                         "format": "password",
                         "minLength": 6,
-                        "example": "NewPassword@123"
+                        "example": "NewPassword@123",
+                        "description": "**Required.** New password (minimum 6 characters)."
                     },
                     "confirm_password": {
                         "type": "string",
                         "format": "password",
                         "minLength": 6,
-                        "example": "NewPassword@123"
+                        "example": "NewPassword@123",
+                        "description": "**Required.** Must match password."
                     }
                 }
             },
@@ -1712,17 +1719,17 @@
                             1
                         ],
                         "example": 0,
-                        "description": "1 = turn today's meal ON (opt_in), 0 = turn OFF (opt_out). Also accepts boolean true/false or omit to auto-toggle."
+                        "description": "**Optional.** 1 = turn today's meal ON (opt_in), 0 = turn OFF (opt_out). Also accepts boolean true/false or omit to auto-toggle."
                     },
                     "date": {
                         "type": "string",
                         "format": "date",
-                        "description": "Optional. If provided, must match today's date in Asia/Dhaka."
+                        "description": "**Optional.** If provided, must match today's date in Asia/Dhaka."
                     },
                     "reason": {
                         "type": "string",
                         "example": "Working from home",
-                        "description": "Optional note/reason for turning meal ON or OFF."
+                        "description": "**Optional.** Note/reason for turning meal ON or OFF."
                     }
                 }
             },
@@ -1786,6 +1793,640 @@
                             "updated_at": {
                                 "type": "string",
                                 "example": "2026-12-24 10:15:30"
+                            }
+                        }
+                    }
+                }
+            },
+            "TeamAttendanceTodaySnapshot": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "nullable": true,
+                        "example": 1001
+                    },
+                    "attendance_date": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2026-12-24"
+                    },
+                    "date_label": {
+                        "type": "string",
+                        "example": "24.12.2026 (Thu)"
+                    },
+                    "status": {
+                        "type": "string",
+                        "example": "Present",
+                        "description": "Single-day status label (e.g. Present, Late, Half-Day, Leave, Holiday, Offday, Absent, or Not Checked In)."
+                    },
+                    "is_checked_in": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "is_checked_out": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "is_live": {
+                        "type": "boolean",
+                        "example": true,
+                        "description": "True when checked in today without a check-out yet."
+                    },
+                    "first_logged_time": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "09:25:10"
+                    },
+                    "last_logged_time": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": null
+                    },
+                    "total_hour": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": null
+                    },
+                    "working_duration": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "06h 02m",
+                        "description": "Live elapsed working duration when checked in."
+                    },
+                    "working_minutes": {
+                        "type": "integer",
+                        "example": 362
+                    },
+                    "shift_start_time": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "09:30:00"
+                    },
+                    "shift_end_time": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "18:30:00"
+                    },
+                    "shift_group_name": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "General Shift"
+                    },
+                    "workplace_name": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "Head Office"
+                    },
+                    "is_present": {
+                        "type": "integer",
+                        "enum": [
+                            0,
+                            1
+                        ],
+                        "example": 1
+                    },
+                    "is_late": {
+                        "type": "integer",
+                        "enum": [
+                            0,
+                            1
+                        ],
+                        "example": 0
+                    },
+                    "is_early": {
+                        "type": "integer",
+                        "enum": [
+                            0,
+                            1
+                        ],
+                        "example": 0
+                    },
+                    "is_absent": {
+                        "type": "integer",
+                        "enum": [
+                            0,
+                            1
+                        ],
+                        "example": 0
+                    },
+                    "is_leave": {
+                        "type": "integer",
+                        "enum": [
+                            0,
+                            1
+                        ],
+                        "example": 0
+                    },
+                    "is_half_day": {
+                        "type": "integer",
+                        "enum": [
+                            0,
+                            1
+                        ],
+                        "example": 0
+                    },
+                    "is_offday": {
+                        "type": "integer",
+                        "enum": [
+                            0,
+                            1
+                        ],
+                        "example": 0
+                    },
+                    "is_holiday": {
+                        "type": "integer",
+                        "enum": [
+                            0,
+                            1
+                        ],
+                        "example": 0
+                    },
+                    "late_by": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": null
+                    },
+                    "late_approval_status": {
+                        "type": "string",
+                        "example": ""
+                    }
+                }
+            },
+            "TeamAttendanceTodayResponse": {
+                "type": "object",
+                "required": [
+                    "success",
+                    "message",
+                    "data"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Attendance fetched successfully"
+                    },
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "requested_at": {
+                                "type": "object",
+                                "properties": {
+                                    "date": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2026-12-24"
+                                    },
+                                    "time": {
+                                        "type": "string",
+                                        "example": "03:27 PM"
+                                    },
+                                    "timestamp": {
+                                        "type": "string",
+                                        "example": "2026-12-24 15:27:30"
+                                    },
+                                    "unix": {
+                                        "type": "integer",
+                                        "example": 1798104450
+                                    },
+                                    "timezone": {
+                                        "type": "string",
+                                        "example": "Asia/Dhaka"
+                                    }
+                                }
+                            },
+                            "employee_info": {
+                                "$ref": "#/components/schemas/TeamAttendanceEmployeeInfo"
+                            },
+                            "attendance": {
+                                "$ref": "#/components/schemas/TeamAttendanceTodaySnapshot"
+                            }
+                        }
+                    }
+                }
+            },
+            "TeamAttendanceHeadInfo": {
+                "type": "object",
+                "properties": {
+                    "user_id": {
+                        "type": "integer",
+                        "example": 10
+                    },
+                    "employee_db_id": {
+                        "type": "integer",
+                        "example": 25
+                    },
+                    "employee_id": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "1025"
+                    },
+                    "full_name": {
+                        "type": "string",
+                        "example": "Team Head Name"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "head.tphl@gmail.com"
+                    },
+                    "phone": {
+                        "type": "string",
+                        "example": "01700000000"
+                    },
+                    "avatar": {
+                        "type": "string",
+                        "example": "/TPHL-ERP/public/assets/images/avatar/avatar.png"
+                    },
+                    "role": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "nullable": true,
+                                "example": 8
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "Team Leader"
+                            }
+                        }
+                    },
+                    "department": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "nullable": true,
+                                "example": 22
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "IT & Development"
+                            }
+                        }
+                    },
+                    "designation": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "nullable": true,
+                                "example": 45
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "Team Lead"
+                            }
+                        }
+                    },
+                    "team": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "nullable": true,
+                                "example": null
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "Core Engineering"
+                            },
+                            "is_team_leader": {
+                                "type": "integer",
+                                "enum": [
+                                    0,
+                                    1
+                                ],
+                                "example": 1
+                            },
+                            "is_sales_co_leader": {
+                                "type": "integer",
+                                "enum": [
+                                    0,
+                                    1
+                                ],
+                                "example": 0
+                            },
+                            "is_dept_head": {
+                                "type": "integer",
+                                "enum": [
+                                    0,
+                                    1
+                                ],
+                                "example": 0
+                            }
+                        }
+                    }
+                }
+            },
+            "TeamAttendanceTeamOverview": {
+                "type": "object",
+                "properties": {
+                    "total_members": {
+                        "type": "integer",
+                        "example": 12
+                    },
+                    "total_present": {
+                        "type": "integer",
+                        "example": 9
+                    },
+                    "total_late": {
+                        "type": "integer",
+                        "example": 2
+                    },
+                    "total_absent": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "total_on_leave": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "total_half_day": {
+                        "type": "integer",
+                        "example": 0
+                    },
+                    "total_offday": {
+                        "type": "integer",
+                        "example": 0
+                    },
+                    "total_holiday": {
+                        "type": "integer",
+                        "example": 0
+                    }
+                }
+            },
+            "TeamAttendanceTeammate": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 496
+                    },
+                    "user_id": {
+                        "type": "integer",
+                        "nullable": true,
+                        "example": 495
+                    },
+                    "employee_id": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "1412"
+                    },
+                    "office_id": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "1412"
+                    },
+                    "full_name": {
+                        "type": "string",
+                        "example": "Farzana Akter"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "farzana.tphl@gmail.com"
+                    },
+                    "phone": {
+                        "type": "string",
+                        "example": "01700000000"
+                    },
+                    "avatar": {
+                        "type": "string",
+                        "example": "/TPHL-ERP/public/assets/images/avatar/avatar.png"
+                    },
+                    "department": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "nullable": true,
+                                "example": 22
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "IT & Development"
+                            }
+                        }
+                    },
+                    "designation": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "nullable": true,
+                                "example": 159
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "Software Engineer"
+                            }
+                        }
+                    },
+                    "team": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "nullable": true,
+                                "example": null
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "Core Engineering"
+                            },
+                            "is_team_leader": {
+                                "type": "integer",
+                                "enum": [
+                                    0,
+                                    1
+                                ],
+                                "example": 0
+                            },
+                            "is_sales_co_leader": {
+                                "type": "integer",
+                                "enum": [
+                                    0,
+                                    1
+                                ],
+                                "example": 0
+                            }
+                        }
+                    },
+                    "workplace": {
+                        "type": "string",
+                        "example": "Head Office"
+                    },
+                    "employee_status": {
+                        "type": "string",
+                        "example": "active"
+                    },
+                    "summary": {
+                        "type": "object",
+                        "properties": {
+                            "total_present": {
+                                "type": "integer",
+                                "example": 18
+                            },
+                            "total_late": {
+                                "type": "integer",
+                                "example": 1
+                            },
+                            "total_absent": {
+                                "type": "integer",
+                                "example": 0
+                            },
+                            "total_on_leave": {
+                                "type": "integer",
+                                "example": 1
+                            },
+                            "total_half_day": {
+                                "type": "integer",
+                                "example": 0
+                            },
+                            "total_offday": {
+                                "type": "integer",
+                                "example": 4
+                            },
+                            "total_holiday": {
+                                "type": "integer",
+                                "example": 0
+                            },
+                            "total_records": {
+                                "type": "integer",
+                                "example": 24
+                            }
+                        }
+                    },
+                    "latest_attendance": {
+                        "type": "object",
+                        "nullable": true,
+                        "properties": {
+                            "attendance_date": {
+                                "type": "string",
+                                "format": "date",
+                                "example": "2026-12-24"
+                            },
+                            "date_label": {
+                                "type": "string",
+                                "example": "24.12.2026 (Thu)"
+                            },
+                            "status": {
+                                "type": "string",
+                                "enum": [
+                                    "Present",
+                                    "Late",
+                                    "Absent",
+                                    "On Leave",
+                                    "Half-Day",
+                                    "Offday",
+                                    "Holiday"
+                                ],
+                                "example": "Present"
+                            },
+                            "first_logged_time": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "09:25 AM"
+                            },
+                            "last_logged_time": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "06:30 PM"
+                            },
+                            "total_hour": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "9h 5m"
+                            },
+                            "late_by": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": null
+                            },
+                            "workplace_name": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "Head Office"
+                            },
+                            "shift_start_time": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "09:30 AM"
+                            },
+                            "shift_end_time": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "06:30 PM"
+                            }
+                        }
+                    },
+                    "records": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TeamAttendanceRecord"
+                        }
+                    }
+                }
+            },
+            "TeamAttendanceTeamResponse": {
+                "type": "object",
+                "required": [
+                    "success",
+                    "message",
+                    "data"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Team attendance fetched successfully"
+                    },
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "filter": {
+                                "type": "object",
+                                "properties": {
+                                    "from_date": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2026-12-01"
+                                    },
+                                    "to_date": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2026-12-24"
+                                    },
+                                    "search": {
+                                        "type": "string",
+                                        "example": "Farzana"
+                                    },
+                                    "status": {
+                                        "type": "string",
+                                        "example": "present",
+                                        "description": "present|late|absent|leave|half_day|offday|holiday"
+                                    }
+                                }
+                            },
+                            "team_head": {
+                                "$ref": "#/components/schemas/TeamAttendanceHeadInfo"
+                            },
+                            "overview": {
+                                "$ref": "#/components/schemas/TeamAttendanceTeamOverview"
+                            },
+                            "teammates": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/TeamAttendanceTeammate"
+                                }
                             }
                         }
                     }
@@ -1901,7 +2542,7 @@
                 "description": "Signs in a TPHL team member (staff/ERP user). Returns a JWT access token, the session ID, the login activity log ID, the user's profile (role, department, designation, employee, team) with permissions, and the path to redirect to.",
                 "operationId": "post_team_login",
                 "requestBody": {
-                    "description": "JSON payload",
+                    "description": "**Required:** `login`, `password`",
                     "required": true,
                     "content": {
                         "application/json": {
@@ -2419,7 +3060,7 @@
                             "type": "string"
                         },
                         "example": "<YOUR_PHPSESSID>",
-                        "description": "PHP session ID cookie."
+                        "description": "**Optional.** PHP session ID cookie."
                     },
                     {
                         "name": "erp_auth_token",
@@ -2429,7 +3070,7 @@
                             "type": "string"
                         },
                         "example": "<YOUR_ERP_AUTH_TOKEN>",
-                        "description": "ERP JWT authentication cookie."
+                        "description": "**Optional.** ERP JWT authentication cookie."
                     }
                 ],
                 "responses": {
@@ -2894,7 +3535,8 @@
                                 "$ref": "#/components/schemas/TeamForgotPasswordSendOtpRequest"
                             }
                         }
-                    }
+                    },
+                    "description": "**Required:** `email`"
                 },
                 "responses": {
                     "200": {
@@ -3007,7 +3649,8 @@
                                 "$ref": "#/components/schemas/TeamForgotPasswordVerifyOtpRequest"
                             }
                         }
-                    }
+                    },
+                    "description": "**Required:** `email`, `otp`"
                 },
                 "responses": {
                     "200": {
@@ -3105,7 +3748,8 @@
                                 "$ref": "#/components/schemas/TeamForgotPasswordResetRequest"
                             }
                         }
-                    }
+                    },
+                    "description": "**Required:** `email`, `reset_token`, `password`, `confirm_password`"
                 },
                 "responses": {
                     "200": {
@@ -3200,7 +3844,7 @@
                             "format": "date",
                             "example": "2026-12-01"
                         },
-                        "description": "Start date (YYYY-MM-DD). Defaults to the 1st of the current month."
+                        "description": "**Optional.** Start date (YYYY-MM-DD). Defaults to the 1st of the current month."
                     },
                     {
                         "name": "to_date",
@@ -3211,7 +3855,7 @@
                             "format": "date",
                             "example": "2026-12-31"
                         },
-                        "description": "End date (YYYY-MM-DD). Defaults to the last day of from_date's month."
+                        "description": "**Optional.** End date (YYYY-MM-DD). Defaults to the last day of from_date's month."
                     },
                     {
                         "name": "employee_id",
@@ -3220,7 +3864,7 @@
                         "schema": {
                             "type": "string"
                         },
-                        "description": "Optional target employee DB ID or office_id (HR/Admin/Management only). Defaults to the authenticated user's employee."
+                        "description": "**Optional.** Target employee DB ID or office_id (HR/Admin/Management only). Defaults to the authenticated user's employee."
                     }
                 ],
                 "responses": {
@@ -3341,7 +3985,7 @@
                             "format": "date",
                             "example": "2026-12-01"
                         },
-                        "description": "Start date (YYYY-MM-DD). Defaults to the 1st of the current month."
+                        "description": "**Optional.** Start date (YYYY-MM-DD). Defaults to the 1st of the current month."
                     },
                     {
                         "name": "to_date",
@@ -3352,7 +3996,7 @@
                             "format": "date",
                             "example": "2026-12-31"
                         },
-                        "description": "End date (YYYY-MM-DD). Defaults to the last day of from_date's month."
+                        "description": "**Optional.** End date (YYYY-MM-DD). Defaults to the last day of from_date's month."
                     },
                     {
                         "name": "employee_id",
@@ -3361,7 +4005,7 @@
                         "schema": {
                             "type": "string"
                         },
-                        "description": "Optional target employee DB ID or office_id (HR/Admin/Management only)."
+                        "description": "**Optional.** Target employee DB ID or office_id (HR/Admin/Management only)."
                     }
                 ],
                 "responses": {
@@ -3480,7 +4124,8 @@
                                 "$ref": "#/components/schemas/TeamMealToggleRequest"
                             }
                         }
-                    }
+                    },
+                    "description": "**Optional:** `is_consumed`, `date`, `reason`"
                 },
                 "responses": {
                     "200": {
@@ -3585,6 +4230,324 @@
                                 "example": {
                                     "success": false,
                                     "message": "Failed to update meal status.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/team/attendance/today": {
+            "get": {
+                "tags": [
+                    "Attendance"
+                ],
+                "summary": "Get Today's Live Attendance Snapshot",
+                "description": "Returns a single-day live attendance snapshot for the requested timestamp (or current Asia/Dhaka time), including check-in/out status and elapsed working duration. Only HR/Admin/Management roles may pass employee_id to view another employee's attendance.",
+                "operationId": "get_team_attendance_today",
+                "servers": [
+                    {
+                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
+                        "description": "TPHL Team Staging API"
+                    }
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "timestamp",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "**Optional.** Timestamp (YYYY-MM-DD, YYYY-MM-DD HH:MM:SS, ISO-8601, or Unix seconds/ms). Defaults to current Asia/Dhaka time."
+                    },
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "description": "**Optional.** Alias for timestamp (YYYY-MM-DD)."
+                    },
+                    {
+                        "name": "employee_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "**Optional.** Target employee DB ID or office_id (HR/Admin/Management only). Defaults to the authenticated user's employee."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Attendance fetched successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamAttendanceTodayResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid timestamp format.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Invalid timestamp format. Use YYYY-MM-DD, YYYY-MM-DD HH:MM:SS, ISO-8601, or Unix timestamp.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Unauthenticated. Valid Bearer token required.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden when requesting another employee's attendance without permission.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "You do not have permission to view another employee's attendance.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Employee not found or no employee profile linked.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "No employee profile linked to this account.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Method not allowed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Method not allowed. Use GET or POST.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/team/attendance/team": {
+            "get": {
+                "tags": [
+                    "Attendance"
+                ],
+                "summary": "Get Team Attendance (Team Head / Supervisor)",
+                "description": "Fetches team-wide attendance for a Team Head, Lead, or Supervisor — including team_head info, overview totals, and per-teammate summary, latest_attendance, and daily records. Defaults to today when date filters are omitted.",
+                "operationId": "get_team_attendance_team",
+                "servers": [
+                    {
+                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
+                        "description": "TPHL Team Staging API"
+                    }
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "from_date",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "example": "2026-12-01"
+                        },
+                        "description": "**Optional.** Start date (YYYY-MM-DD). Defaults to today."
+                    },
+                    {
+                        "name": "to_date",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "example": "2026-12-24"
+                        },
+                        "description": "**Optional.** End date (YYYY-MM-DD). Defaults to from_date or today."
+                    },
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "description": "**Optional.** Single-day shorthand (YYYY-MM-DD) for both from_date and to_date."
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "Farzana"
+                        },
+                        "description": "**Optional.** Search teammates by name or office ID (alias: `name`)."
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "present",
+                                "late",
+                                "absent",
+                                "leave",
+                                "half_day",
+                                "offday",
+                                "holiday"
+                            ],
+                            "example": "present"
+                        },
+                        "description": "**Optional.** Filter teammates by attendance status (`present`, `late`, `absent`, `leave`, `half_day`, `offday`, `holiday`)."
+                    },
+                    {
+                        "name": "team_head_user_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "**Optional.** Target team head user ID (HR/Admin/Management only). Defaults to the authenticated user."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Team attendance fetched successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamAttendanceTeamResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid date format, range, or status filter.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Invalid from_date format. Use YYYY-MM-DD.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Unauthenticated. Valid Bearer token required.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden (not a team head / no permission to view another team).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "You do not have permission to view this team's attendance.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Team head or employee profile not found.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Employee not found.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Method not allowed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Method not allowed. Use GET or POST.",
                                     "data": null
                                 }
                             }

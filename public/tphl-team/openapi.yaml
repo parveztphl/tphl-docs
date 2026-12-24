@@ -2431,6 +2431,284 @@
                         }
                     }
                 }
+            },
+            "TeamAttendancePunchJsonRequest": {
+                "type": "object",
+                "required": [
+                    "latitude",
+                    "longitude",
+                    "image"
+                ],
+                "properties": {
+                    "latitude": {
+                        "type": "number",
+                        "format": "double",
+                        "example": 23.7925,
+                        "description": "**Required.** GPS latitude coordinate (alias: `lat`)."
+                    },
+                    "longitude": {
+                        "type": "number",
+                        "format": "double",
+                        "example": 90.4078,
+                        "description": "**Required.** GPS longitude coordinate (aliases: `lng`, `lon`)."
+                    },
+                    "image": {
+                        "type": "string",
+                        "example": "data:image/jpeg;base64,<base64_encoded_image>",
+                        "description": "**Required.** Base64-encoded selfie/punch image string (aliases: `photo`, `selfie`)."
+                    },
+                    "note": {
+                        "type": "string",
+                        "example": "Checking in from office",
+                        "description": "**Optional.** Remark or note for this punch (alias: `remark`)."
+                    }
+                }
+            },
+            "TeamAttendancePunchMultipartRequest": {
+                "type": "object",
+                "required": [
+                    "latitude",
+                    "longitude",
+                    "image"
+                ],
+                "properties": {
+                    "latitude": {
+                        "type": "number",
+                        "format": "double",
+                        "example": 23.7925,
+                        "description": "**Required.** GPS latitude coordinate (alias: `lat`)."
+                    },
+                    "longitude": {
+                        "type": "number",
+                        "format": "double",
+                        "example": 90.4078,
+                        "description": "**Required.** GPS longitude coordinate (aliases: `lng`, `lon`)."
+                    },
+                    "image": {
+                        "type": "string",
+                        "format": "binary",
+                        "description": "**Required.** Uploaded selfie/punch image file (aliases: `photo`, `selfie`)."
+                    },
+                    "note": {
+                        "type": "string",
+                        "example": "Checking in from office",
+                        "description": "**Optional.** Remark or note for this punch (alias: `remark`)."
+                    }
+                }
+            },
+            "TeamAttendancePunchPoint": {
+                "type": "object",
+                "properties": {
+                    "time": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "09:25 AM"
+                    },
+                    "latitude": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true,
+                        "example": 23.7925
+                    },
+                    "longitude": {
+                        "type": "number",
+                        "format": "double",
+                        "nullable": true,
+                        "example": 90.4078
+                    },
+                    "image": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "/TPHL-ERP/public/uploads/attendance_punches/punch_example.jpg"
+                    }
+                }
+            },
+            "TeamAttendancePunchResponse": {
+                "type": "object",
+                "required": [
+                    "success",
+                    "message",
+                    "data"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Check-in successful."
+                    },
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "punch_type": {
+                                "type": "string",
+                                "enum": [
+                                    "check_in",
+                                    "check_out"
+                                ],
+                                "example": "check_in"
+                            },
+                            "punch_count": {
+                                "type": "integer",
+                                "example": 1
+                            },
+                            "max_punches_per_day": {
+                                "type": "integer",
+                                "example": 2
+                            },
+                            "id": {
+                                "type": "integer",
+                                "example": 1001
+                            },
+                            "employee_id": {
+                                "type": "integer",
+                                "example": 496
+                            },
+                            "office_id": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "1412"
+                            },
+                            "employee_name": {
+                                "type": "string",
+                                "example": "Tamal Paul"
+                            },
+                            "department_name": {
+                                "type": "string",
+                                "example": "IT & Development"
+                            },
+                            "designation_name": {
+                                "type": "string",
+                                "example": "Mid Level Software Engineer"
+                            },
+                            "workplace_name": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "Head Office"
+                            },
+                            "attendance_date": {
+                                "type": "string",
+                                "format": "date",
+                                "example": "2026-12-24"
+                            },
+                            "date_label": {
+                                "type": "string",
+                                "example": "24.12.2026 (Thu)"
+                            },
+                            "first_logged_time": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "09:25 AM"
+                            },
+                            "last_logged_time": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": null
+                            },
+                            "total_hour": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": null
+                            },
+                            "shift_start_time": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "09:30 AM"
+                            },
+                            "shift_end_time": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "06:30 PM"
+                            },
+                            "shift_group_name": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "General Shift"
+                            },
+                            "is_present": {
+                                "type": "integer",
+                                "enum": [
+                                    0,
+                                    1
+                                ],
+                                "example": 1
+                            },
+                            "is_absent": {
+                                "type": "integer",
+                                "enum": [
+                                    0,
+                                    1
+                                ],
+                                "example": 0
+                            },
+                            "is_late": {
+                                "type": "integer",
+                                "enum": [
+                                    0,
+                                    1
+                                ],
+                                "example": 0
+                            },
+                            "late_by": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": null
+                            },
+                            "check_in": {
+                                "$ref": "#/components/schemas/TeamAttendancePunchPoint"
+                            },
+                            "check_out": {
+                                "$ref": "#/components/schemas/TeamAttendancePunchPoint"
+                            },
+                            "punch_note": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "Checking in from office"
+                            },
+                            "synced_at": {
+                                "type": "string",
+                                "example": "2026-12-24 09:25:00"
+                            }
+                        }
+                    }
+                }
+            },
+            "TeamAttendancePunchConflictResponse": {
+                "type": "object",
+                "required": [
+                    "success",
+                    "message",
+                    "data"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "You have already completed both check-in and check-out for today. Maximum 2 punches per day are allowed."
+                    },
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "punch_type": {
+                                "type": "string",
+                                "example": "completed"
+                            },
+                            "punch_count": {
+                                "type": "integer",
+                                "example": 2
+                            },
+                            "max_punches_per_day": {
+                                "type": "integer",
+                                "example": 2
+                            }
+                        }
+                    }
+                }
             }
         }
     },
@@ -4548,6 +4826,232 @@
                                 "example": {
                                     "success": false,
                                     "message": "Method not allowed. Use GET or POST.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/team/attendance/punch": {
+            "post": {
+                "tags": [
+                    "Attendance"
+                ],
+                "summary": "Attendance Punch (Check-In / Check-Out)",
+                "description": "Records today's Check-In (1st punch) or Check-Out (2nd punch) with GPS coordinates and a selfie image. Maximum 2 punches per day; a 3rd+ punch returns `409 Conflict`. Supports both `application/json` (base64 `image`) and `multipart/form-data` (file upload `image`).",
+                "operationId": "post_team_attendance_punch",
+                "servers": [
+                    {
+                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
+                        "description": "TPHL Team Staging API"
+                    }
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "description": "**Required:** `latitude`, `longitude`, `image` | **Optional:** `note`",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TeamAttendancePunchJsonRequest"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TeamAttendancePunchMultipartRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Punch recorded successfully (1st punch = check_in, 2nd punch = check_out).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamAttendancePunchResponse"
+                                },
+                                "examples": {
+                                    "checkIn": {
+                                        "summary": "1st Punch (check_in)",
+                                        "value": {
+                                            "success": true,
+                                            "message": "Check-in successful.",
+                                            "data": {
+                                                "punch_type": "check_in",
+                                                "punch_count": 1,
+                                                "max_punches_per_day": 2,
+                                                "id": 1001,
+                                                "employee_id": 496,
+                                                "office_id": "1412",
+                                                "employee_name": "Tamal Paul",
+                                                "department_name": "IT & Development",
+                                                "designation_name": "Mid Level Software Engineer",
+                                                "workplace_name": "Head Office",
+                                                "attendance_date": "2026-12-24",
+                                                "date_label": "24.12.2026 (Thu)",
+                                                "first_logged_time": "09:25 AM",
+                                                "last_logged_time": null,
+                                                "total_hour": null,
+                                                "shift_start_time": "09:30 AM",
+                                                "shift_end_time": "06:30 PM",
+                                                "shift_group_name": "General Shift",
+                                                "is_present": 1,
+                                                "is_absent": 0,
+                                                "is_late": 0,
+                                                "late_by": null,
+                                                "check_in": {
+                                                    "time": "09:25 AM",
+                                                    "latitude": 23.7925,
+                                                    "longitude": 90.4078,
+                                                    "image": "/TPHL-ERP/public/uploads/attendance_punches/checkin_496.jpg"
+                                                },
+                                                "check_out": {
+                                                    "time": null,
+                                                    "latitude": null,
+                                                    "longitude": null,
+                                                    "image": null
+                                                },
+                                                "punch_note": "Checking in from office",
+                                                "synced_at": "2026-12-24 09:25:00"
+                                            }
+                                        }
+                                    },
+                                    "checkOut": {
+                                        "summary": "2nd Punch (check_out)",
+                                        "value": {
+                                            "success": true,
+                                            "message": "Check-out successful.",
+                                            "data": {
+                                                "punch_type": "check_out",
+                                                "punch_count": 2,
+                                                "max_punches_per_day": 2,
+                                                "id": 1001,
+                                                "employee_id": 496,
+                                                "office_id": "1412",
+                                                "employee_name": "Tamal Paul",
+                                                "department_name": "IT & Development",
+                                                "designation_name": "Mid Level Software Engineer",
+                                                "workplace_name": "Head Office",
+                                                "attendance_date": "2026-12-24",
+                                                "date_label": "24.12.2026 (Thu)",
+                                                "first_logged_time": "09:25 AM",
+                                                "last_logged_time": "06:30 PM",
+                                                "total_hour": "9h 5m",
+                                                "shift_start_time": "09:30 AM",
+                                                "shift_end_time": "06:30 PM",
+                                                "shift_group_name": "General Shift",
+                                                "is_present": 1,
+                                                "is_absent": 0,
+                                                "is_late": 0,
+                                                "late_by": null,
+                                                "check_in": {
+                                                    "time": "09:25 AM",
+                                                    "latitude": 23.7925,
+                                                    "longitude": 90.4078,
+                                                    "image": "/TPHL-ERP/public/uploads/attendance_punches/checkin_496.jpg"
+                                                },
+                                                "check_out": {
+                                                    "time": "06:30 PM",
+                                                    "latitude": 23.7925,
+                                                    "longitude": 90.4078,
+                                                    "image": "/TPHL-ERP/public/uploads/attendance_punches/checkout_496.jpg"
+                                                },
+                                                "punch_note": "Done for the day",
+                                                "synced_at": "2026-12-24 18:30:00"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Missing or invalid latitude, longitude, or image.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Latitude, longitude, and image are required.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Unauthenticated. Valid Bearer token required.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No employee profile linked to this account.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "No employee profile linked to this account.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Method not allowed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Method not allowed. Use POST.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "3rd+ punch blocked — both check-in and check-out are already completed for today.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamAttendancePunchConflictResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server error while saving attendance punch.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Failed to save attendance punch.",
                                     "data": null
                                 }
                             }

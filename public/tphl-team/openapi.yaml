@@ -7,6 +7,10 @@
     },
     "servers": [
         {
+            "url": "https://staging.thepremiumhomesltd.com",
+            "description": "TPHL Team Staging Server"
+        },
+        {
             "url": "https://api.dpremiumhomes.com/v1/staging",
             "description": "Staging Server"
         },
@@ -23,6 +27,14 @@
         {
             "name": "TPHL Teams",
             "description": "TPHL Team module endpoints (team member login, session, profile, and permissions)."
+        },
+        {
+            "name": "Attendance",
+            "description": "TPHL Team employee attendance overview, employee metadata, and daily attendance log endpoints."
+        },
+        {
+            "name": "Meals",
+            "description": "TPHL Team self-service employee meal info, daily meal logs, and today's meal ON/OFF toggle endpoints."
         }
     ],
     "components": {
@@ -38,12 +50,6 @@
                 "in": "cookie",
                 "name": "PHPSESSID",
                 "description": "PHP session cookie obtained after logging in."
-            },
-            "erpAuthTokenCookie": {
-                "type": "apiKey",
-                "in": "cookie",
-                "name": "erp_auth_token",
-                "description": "HttpOnly JWT auth cookie issued by TPHL-ERP on login."
             }
         },
         "schemas": {
@@ -644,14 +650,14 @@
                     "login": {
                         "type": "string",
                         "description": "Username or email address of the TPHL team member.",
-                        "default": "demo-team@dpremiumhomes.com",
-                        "example": "demo-team@dpremiumhomes.com"
+                        "default": "paul.tphl@gmail.com",
+                        "example": "paul.tphl@gmail.com"
                     },
                     "password": {
                         "type": "string",
                         "format": "password",
-                        "default": "team123",
-                        "example": "team123"
+                        "default": "Paul@12345",
+                        "example": "Paul@12345"
                     }
                 }
             },
@@ -948,6 +954,842 @@
                         }
                     }
                 }
+            },
+            "TeamForgotPasswordSendOtpRequest": {
+                "type": "object",
+                "required": [
+                    "email"
+                ],
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "paul.tphl@gmail.com"
+                    }
+                }
+            },
+            "TeamForgotPasswordSendOtpResponse": {
+                "type": "object",
+                "required": [
+                    "success",
+                    "message",
+                    "data"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "A 6-digit verification code has been sent to your email. It is valid for 1 minute."
+                    },
+                    "data": {
+                        "type": "object",
+                        "required": [
+                            "email",
+                            "expires_in",
+                            "expires_at"
+                        ],
+                        "properties": {
+                            "email": {
+                                "type": "string",
+                                "format": "email",
+                                "example": "paul.tphl@gmail.com"
+                            },
+                            "expires_in": {
+                                "type": "integer",
+                                "example": 60,
+                                "description": "OTP validity in seconds (1 minute)."
+                            },
+                            "expires_at": {
+                                "type": "string",
+                                "example": "2026-12-23 17:00:00"
+                            }
+                        }
+                    }
+                }
+            },
+            "TeamForgotPasswordVerifyOtpRequest": {
+                "type": "object",
+                "required": [
+                    "email",
+                    "otp"
+                ],
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "paul.tphl@gmail.com"
+                    },
+                    "otp": {
+                        "type": "string",
+                        "pattern": "^\\d{6}$",
+                        "example": "123456",
+                        "description": "6-digit numeric OTP sent to email."
+                    }
+                }
+            },
+            "TeamForgotPasswordVerifyOtpResponse": {
+                "type": "object",
+                "required": [
+                    "success",
+                    "message",
+                    "data"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "OTP verified successfully. You can now create a new password."
+                    },
+                    "data": {
+                        "type": "object",
+                        "required": [
+                            "email",
+                            "reset_token",
+                            "expires_in"
+                        ],
+                        "properties": {
+                            "email": {
+                                "type": "string",
+                                "format": "email",
+                                "example": "paul.tphl@gmail.com"
+                            },
+                            "reset_token": {
+                                "type": "string",
+                                "pattern": "^[a-f0-9]{64}$",
+                                "example": "<64-char-hex-token>",
+                                "description": "One-time 64-character hex token valid for 10 minutes."
+                            },
+                            "expires_in": {
+                                "type": "integer",
+                                "example": 600,
+                                "description": "Reset token validity in seconds (10 minutes)."
+                            }
+                        }
+                    }
+                }
+            },
+            "TeamForgotPasswordResetRequest": {
+                "type": "object",
+                "required": [
+                    "email",
+                    "reset_token",
+                    "password",
+                    "confirm_password"
+                ],
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "paul.tphl@gmail.com"
+                    },
+                    "reset_token": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$",
+                        "example": "<64-char-hex-token>"
+                    },
+                    "password": {
+                        "type": "string",
+                        "format": "password",
+                        "minLength": 6,
+                        "example": "NewPassword@123"
+                    },
+                    "confirm_password": {
+                        "type": "string",
+                        "format": "password",
+                        "minLength": 6,
+                        "example": "NewPassword@123"
+                    }
+                }
+            },
+            "TeamAttendanceEmployeeInfo": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 496
+                    },
+                    "user_id": {
+                        "type": "integer",
+                        "nullable": true,
+                        "example": 495
+                    },
+                    "employee_id": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "TPHL-496"
+                    },
+                    "office_id": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "TPHL-496"
+                    },
+                    "tipsoi_emp_id": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": null
+                    },
+                    "full_name": {
+                        "type": "string",
+                        "example": "Tamal Paul"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "paul.tphl@gmail.com"
+                    },
+                    "phone": {
+                        "type": "string",
+                        "example": "01700000000"
+                    },
+                    "avatar": {
+                        "type": "string",
+                        "example": "/TPHL-ERP/public/assets/images/avatar/avatar.png"
+                    },
+                    "department": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "nullable": true,
+                                "example": 22
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "IT & Development"
+                            }
+                        }
+                    },
+                    "designation": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "nullable": true,
+                                "example": 159
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "Mid Level Software Engineer"
+                            }
+                        }
+                    },
+                    "workplace": {
+                        "type": "string",
+                        "example": "Head Office"
+                    },
+                    "shift": {
+                        "type": "object",
+                        "properties": {
+                            "group_name": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "General Shift"
+                            },
+                            "start_time": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "09:30:00"
+                            },
+                            "end_time": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "18:30:00"
+                            }
+                        }
+                    },
+                    "joining_date": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true,
+                        "example": "2024-01-01"
+                    },
+                    "employee_status": {
+                        "type": "string",
+                        "example": "Active"
+                    }
+                }
+            },
+            "TeamAttendanceOverview": {
+                "type": "object",
+                "properties": {
+                    "total_present": {
+                        "type": "integer",
+                        "example": 18
+                    },
+                    "total_late": {
+                        "type": "integer",
+                        "example": 2
+                    },
+                    "total_absent": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "total_leave": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "total_half_day": {
+                        "type": "integer",
+                        "example": 0
+                    },
+                    "total_offday": {
+                        "type": "integer",
+                        "example": 4
+                    },
+                    "total_holiday": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "total_records": {
+                        "type": "integer",
+                        "example": 25
+                    }
+                }
+            },
+            "TeamAttendanceRecord": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1001
+                    },
+                    "attendance_date": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2026-12-01"
+                    },
+                    "date_label": {
+                        "type": "string",
+                        "example": "Tue, 01 Dec"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "Present",
+                            "Late",
+                            "Half-Day",
+                            "Leave",
+                            "Holiday",
+                            "Offday",
+                            "Absent",
+                            "Unknown"
+                        ],
+                        "example": "Present"
+                    },
+                    "first_logged_time": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "09:25:10"
+                    },
+                    "last_logged_time": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "18:35:42"
+                    },
+                    "total_hour": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "09:10:32"
+                    },
+                    "shift_start_time": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "09:30:00"
+                    },
+                    "shift_end_time": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "18:30:00"
+                    },
+                    "shift_group_name": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "General Shift"
+                    },
+                    "workplace_name": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "Head Office"
+                    },
+                    "is_present": {
+                        "type": "integer",
+                        "enum": [
+                            0,
+                            1
+                        ],
+                        "example": 1
+                    },
+                    "is_late": {
+                        "type": "integer",
+                        "enum": [
+                            0,
+                            1
+                        ],
+                        "example": 0
+                    },
+                    "is_early": {
+                        "type": "integer",
+                        "enum": [
+                            0,
+                            1
+                        ],
+                        "example": 0
+                    },
+                    "is_absent": {
+                        "type": "integer",
+                        "enum": [
+                            0,
+                            1
+                        ],
+                        "example": 0
+                    },
+                    "is_leave": {
+                        "type": "integer",
+                        "enum": [
+                            0,
+                            1
+                        ],
+                        "example": 0
+                    },
+                    "is_half_day": {
+                        "type": "integer",
+                        "enum": [
+                            0,
+                            1
+                        ],
+                        "example": 0
+                    },
+                    "is_offday": {
+                        "type": "integer",
+                        "enum": [
+                            0,
+                            1
+                        ],
+                        "example": 0
+                    },
+                    "is_holiday": {
+                        "type": "integer",
+                        "enum": [
+                            0,
+                            1
+                        ],
+                        "example": 0
+                    },
+                    "late_by": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": null
+                    },
+                    "late_approval_status": {
+                        "type": "string",
+                        "example": ""
+                    }
+                }
+            },
+            "TeamAttendanceResponse": {
+                "type": "object",
+                "required": [
+                    "success",
+                    "message",
+                    "data"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Attendance fetched successfully"
+                    },
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "filter": {
+                                "type": "object",
+                                "properties": {
+                                    "from_date": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2026-12-01"
+                                    },
+                                    "to_date": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2026-12-31"
+                                    }
+                                }
+                            },
+                            "employee_info": {
+                                "$ref": "#/components/schemas/TeamAttendanceEmployeeInfo"
+                            },
+                            "overview": {
+                                "$ref": "#/components/schemas/TeamAttendanceOverview"
+                            },
+                            "records": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/TeamAttendanceRecord"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "TeamMealEmployeeInfo": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 374
+                    },
+                    "user_id": {
+                        "type": "integer",
+                        "nullable": true,
+                        "example": 368
+                    },
+                    "employee_id": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "1412"
+                    },
+                    "office_id": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "1412"
+                    },
+                    "full_name": {
+                        "type": "string",
+                        "example": "Rabaya Bosri Khan"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "rabaya.tphl@gmail.com"
+                    },
+                    "phone": {
+                        "type": "string",
+                        "example": "01700000000"
+                    },
+                    "avatar": {
+                        "type": "string",
+                        "example": "/TPHL-ERP/public/assets/images/avatar/avatar.png"
+                    },
+                    "department": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "nullable": true,
+                                "example": 2
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "Human Resources"
+                            }
+                        }
+                    },
+                    "designation": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "nullable": true,
+                                "example": 13
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "Executive"
+                            }
+                        }
+                    },
+                    "office_branch": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "nullable": true,
+                                "example": 1
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "Corporate Gulshan Office"
+                            }
+                        }
+                    },
+                    "workplace": {
+                        "type": "string",
+                        "example": "Corporate Office"
+                    },
+                    "joining_date": {
+                        "type": "string",
+                        "format": "date",
+                        "nullable": true,
+                        "example": "2026-10-20"
+                    },
+                    "employee_status": {
+                        "type": "string",
+                        "example": "active"
+                    },
+                    "is_meal_deduction": {
+                        "type": "integer",
+                        "enum": [
+                            0,
+                            1
+                        ],
+                        "example": 0
+                    }
+                }
+            },
+            "TeamMealLunchStatus": {
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2026-12-24"
+                    },
+                    "cutoff_time": {
+                        "type": "string",
+                        "example": "11:00 AM"
+                    },
+                    "cutoff_time_24h": {
+                        "type": "string",
+                        "example": "11:00"
+                    },
+                    "is_cutoff_passed": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "is_locked": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "is_consumed": {
+                        "type": "integer",
+                        "enum": [
+                            0,
+                            1
+                        ],
+                        "example": 1
+                    },
+                    "lunch_cost": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 120
+                    },
+                    "standard_meal_rate": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 120
+                    },
+                    "payable_percentage": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 100
+                    },
+                    "currency": {
+                        "type": "string",
+                        "example": "Tk"
+                    }
+                }
+            },
+            "TeamMealOverview": {
+                "type": "object",
+                "properties": {
+                    "total_meal_count": {
+                        "type": "integer",
+                        "example": 15
+                    },
+                    "total_meal_cost": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 1800
+                    },
+                    "per_meal_cost": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 120
+                    },
+                    "currency": {
+                        "type": "string",
+                        "example": "Tk"
+                    },
+                    "from_date": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2026-12-01"
+                    },
+                    "to_date": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2026-12-31"
+                    }
+                }
+            },
+            "TeamMealDayItem": {
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2026-12-01"
+                    },
+                    "day": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "day_name": {
+                        "type": "string",
+                        "example": "Tue"
+                    },
+                    "is_consumed": {
+                        "type": "integer",
+                        "enum": [
+                            0,
+                            1
+                        ],
+                        "example": 1
+                    },
+                    "meal_cost": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 120
+                    }
+                }
+            },
+            "TeamMealInfoResponse": {
+                "type": "object",
+                "required": [
+                    "success",
+                    "message",
+                    "data"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Meal info fetched successfully"
+                    },
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "employee_info": {
+                                "$ref": "#/components/schemas/TeamMealEmployeeInfo"
+                            },
+                            "lunch": {
+                                "$ref": "#/components/schemas/TeamMealLunchStatus"
+                            },
+                            "overview": {
+                                "$ref": "#/components/schemas/TeamMealOverview"
+                            },
+                            "data": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/TeamMealDayItem"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "TeamMealToggleRequest": {
+                "type": "object",
+                "properties": {
+                    "is_consumed": {
+                        "type": "integer",
+                        "enum": [
+                            0,
+                            1
+                        ],
+                        "example": 0,
+                        "description": "1 = turn today's meal ON (opt_in), 0 = turn OFF (opt_out). Also accepts boolean true/false or omit to auto-toggle."
+                    },
+                    "date": {
+                        "type": "string",
+                        "format": "date",
+                        "description": "Optional. If provided, must match today's date in Asia/Dhaka."
+                    },
+                    "reason": {
+                        "type": "string",
+                        "example": "Working from home",
+                        "description": "Optional note/reason for turning meal ON or OFF."
+                    }
+                }
+            },
+            "TeamMealToggleResponse": {
+                "type": "object",
+                "required": [
+                    "success",
+                    "message",
+                    "data"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Today's meal has been turned OFF."
+                    },
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "date": {
+                                "type": "string",
+                                "format": "date",
+                                "example": "2026-12-24"
+                            },
+                            "is_consumed": {
+                                "type": "integer",
+                                "enum": [
+                                    0,
+                                    1
+                                ],
+                                "example": 0
+                            },
+                            "cutoff_time": {
+                                "type": "string",
+                                "example": "11:00 AM"
+                            },
+                            "cutoff_time_24h": {
+                                "type": "string",
+                                "example": "11:00"
+                            },
+                            "is_cutoff_passed": {
+                                "type": "boolean",
+                                "example": false
+                            },
+                            "is_locked": {
+                                "type": "boolean",
+                                "example": false
+                            },
+                            "lunch_cost": {
+                                "type": "number",
+                                "format": "float",
+                                "example": 120
+                            },
+                            "currency": {
+                                "type": "string",
+                                "example": "Tk"
+                            },
+                            "updated_at": {
+                                "type": "string",
+                                "example": "2026-12-24 10:15:30"
+                            }
+                        }
+                    }
+                }
             }
         }
     },
@@ -1202,7 +2044,13 @@
                             }
                         }
                     }
-                }
+                },
+                "servers": [
+                    {
+                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
+                        "description": "TPHL Team Staging API"
+                    }
+                ]
             }
         },
         "/register": {
@@ -1559,7 +2407,7 @@
                 "security": [
                     {
                         "phpSessionCookie": [],
-                        "erpAuthTokenCookie": []
+                        "bearerAuth": []
                     }
                 ],
                 "parameters": [
@@ -1603,7 +2451,13 @@
                             }
                         }
                     }
-                }
+                },
+                "servers": [
+                    {
+                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api/team",
+                        "description": "TPHL Team Staging API"
+                    }
+                ]
             }
         },
         "/forgot-password": {
@@ -2016,6 +2870,727 @@
                         "bearerAuth": []
                     }
                 ]
+            }
+        },
+        "/team/forgot-password/send-otp": {
+            "post": {
+                "tags": [
+                    "TPHL Teams"
+                ],
+                "summary": "Send Forgot Password OTP",
+                "description": "Step 1 of 3: Validates the email exists in TPHL-ERP, generates a 6-digit OTP valid for 1 minute (60s), and sends it via email.",
+                "operationId": "post_team_forgot_password_send_otp",
+                "servers": [
+                    {
+                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
+                        "description": "TPHL Team Staging API"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TeamForgotPasswordSendOtpRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OTP sent successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamForgotPasswordSendOtpResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid email address.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Please provide a valid email address.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Employee account is inactive/resigned/terminated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Your employee status is Inactive. Password reset is disabled.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No account found for this email.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "No account found with this email address.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Method not allowed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Method not allowed. Use POST.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Failed to generate or send OTP email.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Failed to send OTP email. Please try again or contact IT support.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/team/forgot-password/verify-otp": {
+            "post": {
+                "tags": [
+                    "TPHL Teams"
+                ],
+                "summary": "Verify Forgot Password OTP",
+                "description": "Step 2 of 3: Verifies the 6-digit OTP before expiry (1 minute, max 5 attempts) and returns a one-time 64-character hex reset_token valid for 10 minutes (600s).",
+                "operationId": "post_team_forgot_password_verify_otp",
+                "servers": [
+                    {
+                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
+                        "description": "TPHL Team Staging API"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TeamForgotPasswordVerifyOtpRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OTP verified successfully; reset_token issued.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamForgotPasswordVerifyOtpResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid/expired OTP or invalid input.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Invalid or expired OTP. Please request a new code.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Method not allowed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Method not allowed. Use POST.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many invalid attempts (OTP destroyed after 5 tries).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Too many invalid attempts. OTP has been destroyed. Please request a new code.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server/database error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Database error while verifying OTP.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/team/forgot-password/reset-password": {
+            "post": {
+                "tags": [
+                    "TPHL Teams"
+                ],
+                "summary": "Reset Password with Verified Token",
+                "description": "Step 3 of 3: Updates the user password using the verified 64-character hex reset_token from verify-otp, destroys the OTP record, and clears login rate-limit lockouts.",
+                "operationId": "post_team_forgot_password_reset_password",
+                "servers": [
+                    {
+                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
+                        "description": "TPHL Team Staging API"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TeamForgotPasswordResetRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Password updated successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiMessageResponse"
+                                },
+                                "example": {
+                                    "success": true,
+                                    "message": "Password updated successfully. You can now login with your new password.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid/expired reset token, password too short (<6), or mismatch.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Invalid or expired reset session. Please verify OTP again.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Method not allowed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Method not allowed. Use POST.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server/database error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Failed to update password. Please try again.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/team/attendance": {
+            "get": {
+                "tags": [
+                    "Attendance"
+                ],
+                "summary": "Get Employee Attendance",
+                "description": "Fetches individual employee info, date-range filtered attendance overview (present, late, absent, leave, half-day, offday, holiday totals), and daily attendance records. Defaults to the current month when from_date/to_date are omitted. Only HR/Admin/Management roles may pass employee_id to view another employee's attendance.",
+                "operationId": "get_team_attendance",
+                "servers": [
+                    {
+                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
+                        "description": "TPHL Team Staging API"
+                    }
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "from_date",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "example": "2026-12-01"
+                        },
+                        "description": "Start date (YYYY-MM-DD). Defaults to the 1st of the current month."
+                    },
+                    {
+                        "name": "to_date",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "example": "2026-12-31"
+                        },
+                        "description": "End date (YYYY-MM-DD). Defaults to the last day of from_date's month."
+                    },
+                    {
+                        "name": "employee_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Optional target employee DB ID or office_id (HR/Admin/Management only). Defaults to the authenticated user's employee."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Attendance fetched successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamAttendanceResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid date format or range.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Invalid from_date format. Use YYYY-MM-DD.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Unauthenticated. Valid Bearer token required.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden when requesting another employee's attendance without permission.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "You do not have permission to view another employee's attendance.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Employee not found or no employee profile linked.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "No employee profile linked to this account.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Method not allowed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Method not allowed. Use GET or POST.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/team/meals": {
+            "get": {
+                "tags": [
+                    "Meals"
+                ],
+                "summary": "Get Employee Meal Info",
+                "description": "Fetches employee meal info, today's lunch status/cutoff, overview totals, and per-date meal consumption flags for the specified date range (max 366 days). Defaults to the current month if from_date/to_date are omitted. Only HR/Admin/Management roles may pass employee_id to view another employee's meal info.",
+                "operationId": "get_team_meals",
+                "servers": [
+                    {
+                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
+                        "description": "TPHL Team Staging API"
+                    }
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "from_date",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "example": "2026-12-01"
+                        },
+                        "description": "Start date (YYYY-MM-DD). Defaults to the 1st of the current month."
+                    },
+                    {
+                        "name": "to_date",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date",
+                            "example": "2026-12-31"
+                        },
+                        "description": "End date (YYYY-MM-DD). Defaults to the last day of from_date's month."
+                    },
+                    {
+                        "name": "employee_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Optional target employee DB ID or office_id (HR/Admin/Management only)."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Meal info fetched successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamMealInfoResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid date format or range (> 366 days).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Invalid from_date format. Use YYYY-MM-DD.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Unauthenticated. Valid Bearer token required.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden when requesting another employee's meal info without permission.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "You do not have permission to view another employee's meal info.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Employee not found or no employee profile linked.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "No employee profile linked to this account.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Method not allowed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Method not allowed. Use GET or POST.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/team/meals/toggle": {
+            "post": {
+                "tags": [
+                    "Meals"
+                ],
+                "summary": "Toggle Today's Meal ON/OFF",
+                "description": "Turns the authenticated employee's meal ON (is_consumed: 1) or OFF (is_consumed: 0) for TODAY ONLY before the cutoff time (11:00 AM Asia/Dhaka). Omit is_consumed to auto-toggle the current state.",
+                "operationId": "post_team_meals_toggle",
+                "servers": [
+                    {
+                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
+                        "description": "TPHL Team Staging API"
+                    }
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TeamMealToggleRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Today's meal status updated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamMealToggleResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid is_consumed value, invalid date format, or date is not today.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "You can only update your meal for today. Other dates cannot be modified.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Unauthenticated. Valid Bearer token required.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Cutoff time (11:00 AM Asia/Dhaka) has passed; meal is locked.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Today's meal cutoff time (11:00 AM) has passed. Meal status is locked and cannot be modified.",
+                                    "data": {
+                                        "date": "2026-12-24",
+                                        "is_consumed": 1,
+                                        "cutoff_time": "11:00 AM",
+                                        "cutoff_time_24h": "11:00",
+                                        "is_cutoff_passed": true,
+                                        "is_locked": true
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No employee profile linked to this account.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "No employee profile linked to this account.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Method not allowed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Method not allowed. Use POST, PUT, or PATCH.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Failed to update meal status.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Failed to update meal status.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }

@@ -3677,33 +3677,13 @@
                         "type": "array",
                         "maxItems": 50,
                         "items": {
-                            "oneOf": [
-                                {
-                                    "type": "object",
-                                    "required": [
-                                        "text"
-                                    ],
-                                    "properties": {
-                                        "text": {
-                                            "type": "string",
-                                            "example": "Collect data"
-                                        }
-                                    }
-                                },
-                                {
-                                    "type": "string"
-                                }
-                            ]
+                            "type": "string"
                         },
                         "example": [
-                            {
-                                "text": "Collect data"
-                            },
-                            {
-                                "text": "Draft the report"
-                            }
+                            "Collect data",
+                            "Draft the report"
                         ],
-                        "description": "**Optional.** Up to 50 items, as `{text}` objects or plain strings. New sub-tasks start unticked."
+                        "description": "**Optional.** Sub-task titles."
                     }
                 },
                 "required": [
@@ -3919,7 +3899,7 @@
             },
             "TeamTaskUpdateRequest": {
                 "type": "object",
-                "description": "Send the fields you want to change (at least one). The body may also use the same shape as the task detail response; values that are unchanged are ignored.",
+                "description": "Send only the fields to change, or send the object returned by `GET /team/tasks/show` back with your edits. Values that match what is stored are ignored.",
                 "properties": {
                     "title": {
                         "type": "string",
@@ -3963,13 +3943,16 @@
                                 "type": "object",
                                 "properties": {
                                     "id": {
-                                        "type": "integer"
+                                        "type": "integer",
+                                        "example": 45
                                     }
                                 }
                             }
                         ],
-                        "example": 496,
-                        "description": "**Optional. Task owner only.** User ID, or the response object (only `id` is read)."
+                        "example": {
+                            "id": 45
+                        },
+                        "description": "**Optional. Task owner only.** User ID, or `{ \"id\": 45 }`."
                     },
                     "todo_project_id": {
                         "type": "integer",
@@ -3980,8 +3963,12 @@
                     "sub_tasks": {
                         "type": "array",
                         "maxItems": 50,
+                        "description": "**Optional.** The whole list: items you leave out are removed. Items are matched by `id`, then by text. Omit `completed` to keep it. Adding, removing or renaming is for the task owner; ticking is for the assignee.",
                         "items": {
                             "oneOf": [
+                                {
+                                    "type": "string"
+                                },
                                 {
                                     "type": "object",
                                     "required": [
@@ -3991,36 +3978,20 @@
                                         "id": {
                                             "type": "integer",
                                             "example": 1,
-                                            "description": "Existing sub-task id. Leave out for a new item."
+                                            "description": "Omit for a new sub-task."
                                         },
                                         "text": {
                                             "type": "string",
-                                            "example": "Collect data"
+                                            "example": "Client ke call kora"
                                         },
                                         "completed": {
                                             "type": "boolean",
-                                            "example": false,
-                                            "description": "Kept as stored when left out."
+                                            "example": true
                                         }
                                     }
-                                },
-                                {
-                                    "type": "string"
                                 }
                             ]
-                        },
-                        "example": [
-                            {
-                                "id": 1,
-                                "text": "Collect data",
-                                "completed": false
-                            },
-                            {
-                                "text": "Draft the report",
-                                "completed": false
-                            }
-                        ],
-                        "description": "**Optional.** Replaces the whole list: items you leave out are deleted. Adding, removing or renaming is for the task owner; ticking `completed` is for the assignee and collaborators. A list of plain strings is also accepted."
+                        }
                     },
                     "status": {
                         "type": "string",
@@ -4062,19 +4033,40 @@
                     },
                     "due_at": {
                         "type": "string",
-                        "example": "2026-12-31 18:00:00",
-                        "description": "**Optional. Task owner only.** Same as the response field. Ignored if `due_date` or `due_time` is sent."
+                        "example": "2026-12-30 17:00:00",
+                        "description": "**Optional. Task owner only.** Deadline in one field. Ignored if `due_date` or `due_time` is also sent."
                     },
                     "project": {
                         "type": "object",
-                        "nullable": true,
                         "properties": {
                             "id": {
                                 "type": "integer",
-                                "example": 41
+                                "example": 7
                             }
                         },
-                        "description": "**Optional. Task owner only.** Same as the response field; only `id` is read. Ignored if `todo_project_id` is sent."
+                        "nullable": true,
+                        "description": "**Optional. Task owner only.** Same as `todo_project_id`, which wins if both are sent. `null` removes the project."
+                    },
+                    "comments": {
+                        "type": "array",
+                        "description": "**Optional.** New comments. Items with an `id` are existing comments and are skipped.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "integer"
+                                },
+                                "text": {
+                                    "type": "string",
+                                    "example": "Client ke call kora hoyeche"
+                                }
+                            }
+                        }
+                    },
+                    "comment": {
+                        "type": "string",
+                        "example": "Report kal submit korbo",
+                        "description": "**Optional.** Shortcut to add one comment."
                     }
                 }
             },
@@ -6097,22 +6089,8 @@
                         "nullable": true
                     },
                     "assigned_with": {
-                        "oneOf": [
-                            {
-                                "type": "integer"
-                            },
-                            {
-                                "type": "object",
-                                "description": "Only `id` is read.",
-                                "properties": {
-                                    "id": {
-                                        "type": "integer",
-                                        "nullable": true
-                                    }
-                                }
-                            }
-                        ],
-                        "description": "**Optional.** User ID, or the list item object."
+                        "type": "integer",
+                        "nullable": true
                     },
                     "follow_up_agent_id": {
                         "type": "integer",
@@ -6186,106 +6164,6 @@
                     "presentation_feedback": {
                         "type": "string",
                         "nullable": true
-                    },
-                    "call": {
-                        "type": "object",
-                        "description": "**Optional.** Same as the list item; `call_outcome` and `talk_time_seconds` may be sent inside it.",
-                        "properties": {
-                            "call_outcome": {
-                                "type": "string",
-                                "nullable": true
-                            },
-                            "talk_time_seconds": {
-                                "type": "integer",
-                                "nullable": true
-                            }
-                        }
-                    },
-                    "visit": {
-                        "type": "object",
-                        "description": "**Optional.** Same as the list item; the `visit_*`, `scheduled_visit_at` and `actual_visit_at` fields may be sent inside it.",
-                        "properties": {
-                            "visit_type": {
-                                "type": "string",
-                                "nullable": true
-                            },
-                            "visit_status": {
-                                "type": "string",
-                                "nullable": true
-                            },
-                            "visit_owner_id": {
-                                "type": "integer",
-                                "nullable": true
-                            },
-                            "visit_conducted_by_id": {
-                                "type": "integer",
-                                "nullable": true
-                            },
-                            "scheduled_visit_at": {
-                                "type": "string",
-                                "nullable": true
-                            },
-                            "actual_visit_at": {
-                                "type": "string",
-                                "nullable": true
-                            }
-                        }
-                    },
-                    "presentation": {
-                        "type": "object",
-                        "description": "**Optional.** Same as the list item; each key maps to `presentation_<key>`.",
-                        "properties": {
-                            "offered": {
-                                "type": "string",
-                                "nullable": true
-                            },
-                            "offer_response": {
-                                "type": "string",
-                                "nullable": true
-                            },
-                            "status": {
-                                "type": "string",
-                                "nullable": true
-                            },
-                            "platform": {
-                                "type": "string",
-                                "nullable": true
-                            },
-                            "feedback": {
-                                "type": "string",
-                                "nullable": true
-                            }
-                        }
-                    },
-                    "project": {
-                        "type": "object",
-                        "description": "**Optional.** Only `id` is read.",
-                        "properties": {
-                            "id": {
-                                "type": "integer",
-                                "nullable": true
-                            }
-                        }
-                    },
-                    "flat": {
-                        "type": "object",
-                        "description": "**Optional.** Only `id` is read.",
-                        "properties": {
-                            "id": {
-                                "type": "integer",
-                                "nullable": true
-                            }
-                        }
-                    },
-                    "follow_up_agent": {
-                        "type": "object",
-                        "description": "**Optional.** Only `id` is read.",
-                        "properties": {
-                            "id": {
-                                "type": "integer",
-                                "nullable": true
-                            }
-                        }
                     }
                 }
             },
@@ -9518,23 +9396,6 @@
                         "application/json": {
                             "schema": {
                                 "$ref": "#/components/schemas/TeamTaskStoreRequest"
-                            },
-                            "example": {
-                                "title": "Prepare monthly report",
-                                "description": "Summarise December activity.",
-                                "priority": "high",
-                                "due_date": "2026-12-31",
-                                "due_time": "18:00",
-                                "assigned_to": 496,
-                                "todo_project_id": 41,
-                                "sub_tasks": [
-                                    {
-                                        "text": "Collect data"
-                                    },
-                                    {
-                                        "text": "Draft the report"
-                                    }
-                                ]
                             }
                         },
                         "multipart/form-data": {
@@ -9822,7 +9683,7 @@
                     "Task"
                 ],
                 "summary": "Update Task",
-                "description": "Updates a task. Send a JSON body with the fields to change, or send back the task in the same shape as the task detail response. Unchanged values are ignored and do not need any right; other response fields (`comments`, `assigned_by`, `created_at` and so on) are not read.\n\n**Who can change what**\n- Task details (`title`, `description`, `priority`, `due_date`, `due_time`, `assigned_to`, `todo_project_id`, and adding, removing or renaming `sub_tasks`): the person who assigned the task, and Admin/Management roles.\n- Progress (`status`, `progress`, `sub_task_status`, and ticking `completed` in `sub_tasks`): the assignee and collaborators.\n- A request that mixes both needs both rights.\n\n**Completing** (`status: completed` or `progress: 100`)\n- All sub-tasks must be completed first.\n- If the task has reviewers or an approver, it goes to review or approval: the response shows `status: in_progress` with progress 85 or 90.\n- Completed tasks cannot be edited. While in review or approval, progress fields are locked.\n\nChanges notify the people involved. On staging this changes real records.",
+                "description": "Updates a task and adds comments. Send a JSON body.\n\n**Who can change what**\n- Task details (`title`, `description`, `priority`, deadline, `assigned_to`, project, adding, removing or renaming sub-tasks): the person who assigned the task, and Admin/Management roles.\n- Progress (`status`, `progress`, ticking sub-tasks): the assignee and collaborators.\n- Comments (`comments`, `comment`): anyone who can view the task, including on completed tasks.\n- A request that changes both details and progress needs both rights. Unchanged values do not count.\n\n**Completing** (`status: completed` or `progress: 100`)\n- All sub-tasks must be completed first.\n- If the task has reviewers or an approver, it goes to review or approval: the response shows `status: in_progress` with progress 85 or 90.\n- Completed tasks cannot be edited. While in review or approval, progress fields are locked.\n\nChanges and comments notify the people involved. On staging this changes real records.",
                 "operationId": "patch_team_tasks_update",
                 "servers": [
                     {
@@ -9855,48 +9716,58 @@
                                 "$ref": "#/components/schemas/TeamTaskUpdateRequest"
                             },
                             "examples": {
-                                "editDetails": {
-                                    "summary": "Task owner: edit details (same shape as the detail response)",
+                                "full": {
+                                    "summary": "Edit details, progress and comments",
                                     "value": {
-                                        "title": "Prepare monthly report",
-                                        "description": "Summarise December activity.",
+                                        "title": "Client site visit follow up",
+                                        "description": "Visit er por client ke call kore feedback nite hobe",
                                         "priority": "high",
-                                        "due_at": "2026-12-31 18:00:00",
-                                        "project": {
-                                            "id": 41
-                                        },
+                                        "due_at": "2026-12-30 17:00:00",
                                         "assigned_to": {
-                                            "id": 496
+                                            "id": 45
+                                        },
+                                        "project": {
+                                            "id": 7
                                         },
                                         "sub_tasks": [
                                             {
                                                 "id": 1,
-                                                "text": "Collect data",
-                                                "completed": false
-                                            },
-                                            {
-                                                "id": 2,
-                                                "text": "Draft the report",
-                                                "completed": false
-                                            }
-                                        ]
-                                    }
-                                },
-                                "tickSubTask": {
-                                    "summary": "Assignee: tick a sub-task",
-                                    "value": {
-                                        "sub_tasks": [
-                                            {
-                                                "id": 1,
-                                                "text": "Collect data",
+                                                "text": "Client ke call kora",
                                                 "completed": true
                                             },
                                             {
                                                 "id": 2,
-                                                "text": "Draft the report",
+                                                "text": "Visit report ready kora",
+                                                "completed": false
+                                            },
+                                            {
+                                                "text": "Notun sub task",
                                                 "completed": false
                                             }
+                                        ],
+                                        "status": "in_progress",
+                                        "progress": 50,
+                                        "comments": [
+                                            {
+                                                "text": "Client ke call kora hoyeche"
+                                            },
+                                            {
+                                                "text": "Report kal submit korbo"
+                                            }
                                         ]
+                                    }
+                                },
+                                "progress": {
+                                    "summary": "Progress only (assignee)",
+                                    "value": {
+                                        "status": "in_progress",
+                                        "progress": 50
+                                    }
+                                },
+                                "comment": {
+                                    "summary": "Add a comment",
+                                    "value": {
+                                        "comment": "Client ke call kora hoyeche"
                                     }
                                 }
                             }
@@ -10144,12 +10015,12 @@
                                             }
                                         }
                                     },
-                                    "sub_tasks_format": {
+                                    "comments": {
                                         "value": {
                                             "success": false,
-                                            "message": "sub_tasks must be an array of at most 50 strings or {id, text, completed} objects.",
+                                            "message": "Each comment needs a text.",
                                             "data": {
-                                                "sub_tasks": "sub_tasks must be an array of at most 50 strings or {id, text, completed} objects."
+                                                "comments": "Each comment needs a text."
                                             }
                                         }
                                     }
@@ -11049,7 +10920,7 @@
                     "Lead"
                 ],
                 "summary": "Update a Lead (Partial PATCH)",
-                "description": "Partially updates an existing CRM lead within the authenticated user's role scope. Only fields included in the JSON body are validated and updated; omitted fields stay unchanged. Executives (`own` scope) cannot reassign `assigned_id` or `team_id` (`403`). Dropdown IDs and enum values come from `GET /team/leads/options`.\n\nYou may send back a lead item from the list: its `status` there is the lead status, so it is ignored here.",
+                "description": "Partially updates an existing CRM lead within the authenticated user's role scope. Only fields included in the JSON body are validated and updated; omitted fields stay unchanged. Executives (`own` scope) cannot reassign `assigned_id` or `team_id` (`403`). Dropdown IDs and enum values come from `GET /team/leads/options`.",
                 "operationId": "patch_team_leads_update",
                 "servers": [
                     {
@@ -11908,7 +11779,7 @@
                     "Follow-up & Visit"
                 ],
                 "summary": "Edit Follow-up or Site Visit (Partial PATCH)",
-                "description": "Partially updates an existing follow-up or site visit. Only the creator, visit owner, visit conductor, or Admin/Super Admin can edit. Supports marking a scheduled visit as `Conducted` (with `talk_time_seconds` and optional `actual_visit_at`) and syncing lead status/action.\n\nThe body may use flat fields or the same shape as a list item (`call`, `visit`, `presentation`, `project`, `flat`, `assigned_with`, `follow_up_agent` objects); a flat field wins over the nested one. The lead is only updated for what this request changes, so editing an old note leaves the lead status as it is. A non-numeric id returns `422`.",
+                "description": "Partially updates an existing follow-up or site visit. Only the creator, visit owner, visit conductor, or Admin/Super Admin can edit. Supports marking a scheduled visit as `Conducted` (with `talk_time_seconds` and optional `actual_visit_at`) and syncing lead status/action.",
                 "operationId": "patch_team_followups_update",
                 "servers": [
                     {
@@ -11941,63 +11812,15 @@
                             "schema": {
                                 "$ref": "#/components/schemas/TeamFollowUpUpdateRequest"
                             },
-                            "examples": {
-                                "sameShapeAsList": {
-                                    "summary": "Same shape as a list item",
-                                    "value": {
-                                        "follow_up_date": "2026-12-30",
-                                        "follow_up_time": "11:00:00",
-                                        "follow_up_type": "Site Visit",
-                                        "status": "completed",
-                                        "lead_status": "Visit Completed",
-                                        "discussion_note": "Client liked 6th floor unit; sending booking form.",
-                                        "next_follow_up_date": "2027-01-02",
-                                        "next_action": "booking",
-                                        "next_follow_up_plan_notes": "Send booking form",
-                                        "call": {
-                                            "call_outcome": null,
-                                            "talk_time_seconds": 1800
-                                        },
-                                        "visit": {
-                                            "visit_type": "Self Visit",
-                                            "visit_status": "Conducted",
-                                            "scheduled_visit_at": "2026-12-30 11:00:00",
-                                            "actual_visit_at": "2026-12-30 11:30:00"
-                                        },
-                                        "presentation": {
-                                            "offered": null,
-                                            "offer_response": null,
-                                            "status": null,
-                                            "platform": null,
-                                            "feedback": null
-                                        },
-                                        "project": {
-                                            "id": 5
-                                        },
-                                        "flat": {
-                                            "id": null
-                                        },
-                                        "assigned_with": {
-                                            "id": 496
-                                        },
-                                        "follow_up_agent": {
-                                            "id": null
-                                        }
-                                    }
-                                },
-                                "flatFields": {
-                                    "summary": "Only the fields that change",
-                                    "value": {
-                                        "status": "completed",
-                                        "visit_status": "Conducted",
-                                        "talk_time_seconds": 1800,
-                                        "actual_visit_at": "2026-12-30 11:30:00",
-                                        "lead_status": "Visit Completed",
-                                        "discussion_note": "Client liked 6th floor unit; sending booking form.",
-                                        "next_follow_up_date": "2027-01-02",
-                                        "next_action": "booking"
-                                    }
-                                }
+                            "example": {
+                                "status": "completed",
+                                "visit_status": "Conducted",
+                                "talk_time_seconds": 1800,
+                                "actual_visit_at": "2026-12-30 11:30:00",
+                                "lead_status": "Visit Completed",
+                                "discussion_note": "Client liked 6th floor unit; sending booking form.",
+                                "next_follow_up_date": "2027-01-02",
+                                "next_action": "booking"
                             }
                         }
                     }

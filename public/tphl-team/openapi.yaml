@@ -21,10 +21,6 @@
     ],
     "tags": [
         {
-            "name": "Authentication",
-            "description": "User authentication, registration, email OTP verification, social login, password management, and session revocation endpoints."
-        },
-        {
             "name": "TPHL Teams",
             "description": "TPHL Team module endpoints (team member login, session, profile, and permissions)."
         },
@@ -51,6 +47,14 @@
         {
             "name": "Follow-up & Visit",
             "description": "TPHL Team follow-up and site visit endpoints: today/upcoming/overdue/visit lists with summary counts, per-lead follow-up history, create follow-up or visit, and partial edit."
+        },
+        {
+            "name": "Booking & Payment",
+            "description": "TPHL Team read-only flat inventory, role-scoped booking list, and full booking payment/due/EMI breakdown endpoints."
+        },
+        {
+            "name": "Leader / Manager",
+            "description": "TPHL Team sales leader & manager endpoints: assignable team members, single/bulk lead assignment, lead delete requests, and own/team sales summary KPIs."
         }
     ],
     "components": {
@@ -3693,60 +3697,60 @@
             },
             "TeamAttendanceManualRequest": {
                 "type": "object",
+                "required": [
+                    "date",
+                    "punch_type",
+                    "time",
+                    "reason"
+                ],
                 "properties": {
-                    "employee_id": {
-                        "oneOf": [
-                            {
-                                "type": "integer"
-                            },
-                            {
-                                "type": "string"
-                            }
-                        ],
-                        "example": 374,
-                        "description": "**Required.** Employee DB ID or office_id. A number is matched against the DB ID first."
-                    },
                     "date": {
                         "type": "string",
-                        "example": "2026-12-27",
                         "format": "date",
-                        "description": "**Required.** YYYY-MM-DD. Future dates are rejected."
+                        "example": "2026-12-27",
+                        "description": "**Required.** Attendance date (`YYYY-MM-DD`, today or past; alias: `attendance_date`). Future dates are rejected."
                     },
-                    "status": {
+                    "punch_type": {
                         "type": "string",
-                        "example": "present",
                         "enum": [
-                            "present",
-                            "late",
-                            "absent"
+                            "check_in",
+                            "check_out"
                         ],
-                        "description": "**Required.**"
+                        "example": "check_in",
+                        "description": "**Required.** Punch type (`check_in` or `check_out`)."
+                    },
+                    "time": {
+                        "type": "string",
+                        "example": "09:24 AM",
+                        "description": "**Required.** Requested punch time, e.g. `09:24 AM` or `09:24` (alias: `punch_time`)."
+                    },
+                    "reason": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 255,
+                        "example": "Biometric didn't read",
+                        "description": "**Required.** Reason for the missed punch (3–255 characters)."
                     },
                     "note": {
                         "type": "string",
-                        "example": "Client visit-e chilo",
-                        "description": "**Required.** Reason for the manual entry."
+                        "maxLength": 500,
+                        "example": "Reached office on time; guard saw me at entrance",
+                        "description": "**Optional.** Extra remark for your manager/supervisor (max 500 characters; alias: `remark`)."
                     },
-                    "check_in": {
+                    "proof": {
                         "type": "string",
-                        "example": "09:30 AM",
-                        "description": "**Required for `late`.** `09:30 AM` or `18:30` format."
-                    },
-                    "check_out": {
-                        "type": "string",
-                        "example": "06:30 PM",
-                        "description": "**Optional.** Cannot be earlier than check_in."
+                        "format": "binary",
+                        "description": "**Optional.** Proof image file (JPG/PNG/WEBP/GIF, max 10 MB; aliases: `image`, `photo`, `attachment`, `file`)."
                     }
-                },
-                "required": [
-                    "employee_id",
-                    "date",
-                    "status",
-                    "note"
-                ]
+                }
             },
             "TeamAttendanceManualResponse": {
                 "type": "object",
+                "required": [
+                    "success",
+                    "message",
+                    "data"
+                ],
                 "properties": {
                     "success": {
                         "type": "boolean",
@@ -3754,102 +3758,172 @@
                     },
                     "message": {
                         "type": "string",
-                        "example": "Manual attendance saved successfully."
+                        "example": "Missed punch request submitted successfully. Awaiting Supervisor review."
                     },
                     "data": {
                         "type": "object",
                         "properties": {
                             "id": {
                                 "type": "integer",
-                                "example": 1001
+                                "example": 0
                             },
                             "employee_id": {
                                 "type": "integer",
-                                "example": 374
+                                "example": 0
                             },
                             "office_id": {
                                 "type": "string",
+                                "nullable": true,
                                 "example": "1412"
                             },
                             "employee_name": {
                                 "type": "string",
-                                "example": "Demo Employee"
+                                "example": "Tamal Paul"
+                            },
+                            "attendance_id": {
+                                "type": "integer",
+                                "nullable": true,
+                                "example": null
                             },
                             "attendance_date": {
                                 "type": "string",
-                                "example": "2026-12-27",
-                                "format": "date"
+                                "format": "date",
+                                "example": "2026-12-27"
                             },
-                            "status": {
+                            "punch_type": {
                                 "type": "string",
-                                "example": "Present",
                                 "enum": [
-                                    "Present",
-                                    "Late",
-                                    "Absent"
-                                ]
+                                    "check_in",
+                                    "check_out"
+                                ],
+                                "example": "check_in"
                             },
-                            "first_logged_time": {
+                            "punch_time": {
                                 "type": "string",
-                                "example": "09:30 AM",
-                                "nullable": true
+                                "example": "09:24 AM"
                             },
-                            "last_logged_time": {
+                            "punch_datetime": {
                                 "type": "string",
-                                "example": "06:30 PM",
-                                "nullable": true
+                                "example": "2026-12-27 09:24:00"
                             },
-                            "total_hour": {
+                            "reason": {
                                 "type": "string",
-                                "example": "9h 0m",
-                                "nullable": true
-                            },
-                            "is_present": {
-                                "type": "integer",
-                                "example": 1,
-                                "enum": [
-                                    0,
-                                    1
-                                ]
-                            },
-                            "is_late": {
-                                "type": "integer",
-                                "example": 0,
-                                "enum": [
-                                    0,
-                                    1
-                                ]
-                            },
-                            "is_absent": {
-                                "type": "integer",
-                                "example": 0,
-                                "enum": [
-                                    0,
-                                    1
-                                ]
-                            },
-                            "late_by": {
-                                "type": "string",
-                                "example": null,
-                                "nullable": true,
-                                "description": "HH:MM, only when `late` and past the shift grace period."
+                                "example": "Biometric didn't read"
                             },
                             "note": {
                                 "type": "string",
-                                "example": "Manual by Demo Manager (#12): Client visit-e chilo"
+                                "nullable": true,
+                                "example": null
                             },
-                            "given_by": {
+                            "proof": {
                                 "type": "object",
+                                "nullable": true,
                                 "properties": {
-                                    "user_id": {
-                                        "type": "integer",
-                                        "example": 12
-                                    },
-                                    "name": {
+                                    "filename": {
                                         "type": "string",
-                                        "example": "Demo Manager"
+                                        "example": "manual_xxx.png"
+                                    },
+                                    "url": {
+                                        "type": "string",
+                                        "example": "/TPHL-ERP/api/team/attendance/image?file=manual_xxx.png"
+                                    },
+                                    "size_bytes": {
+                                        "type": "integer",
+                                        "nullable": true,
+                                        "example": 0
                                     }
                                 }
+                            },
+                            "approval_status": {
+                                "type": "string",
+                                "enum": [
+                                    "pending_supervisor",
+                                    "pending_hr",
+                                    "approved",
+                                    "rejected",
+                                    "cancelled"
+                                ],
+                                "example": "pending_supervisor"
+                            },
+                            "display_status": {
+                                "type": "string",
+                                "enum": [
+                                    "Pending",
+                                    "Approved",
+                                    "Rejected",
+                                    "Cancelled"
+                                ],
+                                "example": "Pending"
+                            },
+                            "supervisor_status": {
+                                "type": "string",
+                                "enum": [
+                                    "pending",
+                                    "approved",
+                                    "rejected"
+                                ],
+                                "example": "pending"
+                            },
+                            "hr_status": {
+                                "type": "string",
+                                "enum": [
+                                    "pending",
+                                    "approved",
+                                    "rejected"
+                                ],
+                                "example": "pending"
+                            },
+                            "approval_timeline": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "stage": {
+                                            "type": "string",
+                                            "enum": [
+                                                "supervisor",
+                                                "hr"
+                                            ],
+                                            "example": "supervisor"
+                                        },
+                                        "label": {
+                                            "type": "string",
+                                            "example": "Supervisor Review"
+                                        },
+                                        "status": {
+                                            "type": "string",
+                                            "example": "pending"
+                                        },
+                                        "actor": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "example": null
+                                        },
+                                        "timestamp": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "example": null
+                                        },
+                                        "remarks": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "example": null
+                                        }
+                                    }
+                                }
+                            },
+                            "cancelled_at": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": null
+                            },
+                            "created_at": {
+                                "type": "string",
+                                "example": "2026-12-28 11:00:00"
+                            },
+                            "updated_at": {
+                                "type": "string",
+                                "example": "2026-12-28 11:00:00"
                             }
                         }
                     }
@@ -6187,108 +6261,1119 @@
                         "$ref": "#/components/schemas/TeamFollowUpItem"
                     }
                 }
-            }
-        }
-    },
-    "paths": {
-        "/login": {
-            "post": {
-                "tags": [
-                    "Authentication"
+            },
+            "TeamFlatItem": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 0
+                    },
+                    "project_id": {
+                        "type": "integer",
+                        "example": 0
+                    },
+                    "project_name": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": ""
+                    },
+                    "flat_name": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": ""
+                    },
+                    "suite_id": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": null
+                    },
+                    "floor_no": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": ""
+                    },
+                    "facing_site": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": ""
+                    },
+                    "unit_type": {
+                        "type": "string",
+                        "example": "residential"
+                    },
+                    "is_shop": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "ownership_type": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": null
+                    },
+                    "sqft": {
+                        "type": "number",
+                        "nullable": true,
+                        "example": 0
+                    },
+                    "bhk": {
+                        "type": "integer",
+                        "nullable": true,
+                        "example": null
+                    },
+                    "bedroom": {
+                        "type": "integer",
+                        "nullable": true,
+                        "example": null
+                    },
+                    "bathroom": {
+                        "type": "integer",
+                        "nullable": true,
+                        "example": null
+                    },
+                    "balcony": {
+                        "type": "integer",
+                        "nullable": true,
+                        "example": null
+                    },
+                    "drawing_dining_kitchen": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "common_dining": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "facilities": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": null
+                    },
+                    "pricing": {
+                        "type": "object",
+                        "properties": {
+                            "price_value": {
+                                "type": "number",
+                                "nullable": true,
+                                "example": 0
+                            },
+                            "per_sqft_price": {
+                                "type": "number",
+                                "nullable": true,
+                                "example": 0
+                            },
+                            "land_share_value": {
+                                "type": "number",
+                                "nullable": true,
+                                "example": 0
+                            },
+                            "development_charges": {
+                                "type": "number",
+                                "nullable": true,
+                                "example": 0
+                            },
+                            "booking_money": {
+                                "type": "number",
+                                "nullable": true,
+                                "example": 0
+                            },
+                            "registration_money": {
+                                "type": "number",
+                                "nullable": true,
+                                "example": 0
+                            },
+                            "shop_service_charge": {
+                                "type": "number",
+                                "nullable": true,
+                                "example": 0
+                            }
+                        }
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "available",
+                            "booked",
+                            "sold"
+                        ],
+                        "example": "available"
+                    },
+                    "is_booked": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "active_booking": {
+                        "type": "object",
+                        "nullable": true,
+                        "properties": {
+                            "booking_id": {
+                                "type": "integer",
+                                "example": 0
+                            },
+                            "booking_status": {
+                                "type": "string",
+                                "example": "booked"
+                            },
+                            "booking_date": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "YYYY-MM-DD"
+                            },
+                            "client_name": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": ""
+                            }
+                        }
+                    }
+                }
+            },
+            "TeamFlatsResponse": {
+                "type": "object",
+                "required": [
+                    "success",
+                    "message",
+                    "data"
                 ],
-                "summary": "Authenticate User",
-                "operationId": "post_login",
-                "responses": {
-                    "200": {
-                        "description": "Successful operation",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/UserLoginResponse"
-                                }
-                            }
-                        }
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
                     },
-                    "400": {
-                        "description": "Bad request, if returned by this endpoint.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                },
-                                "example": {
-                                    "success": false,
-                                    "message": "Bad request."
-                                }
-                            }
-                        }
+                    "message": {
+                        "type": "string",
+                        "example": "Flats retrieved successfully"
                     },
-                    "401": {
-                        "description": "Unauthenticated or invalid credentials, if applicable.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                },
-                                "example": {
-                                    "success": false,
-                                    "message": "Unauthenticated. Bearer token is required."
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "summary": {
+                                "type": "object",
+                                "properties": {
+                                    "total": {
+                                        "type": "integer",
+                                        "example": 0
+                                    },
+                                    "available": {
+                                        "type": "integer",
+                                        "example": 0
+                                    },
+                                    "booked": {
+                                        "type": "integer",
+                                        "example": 0
+                                    },
+                                    "sold": {
+                                        "type": "integer",
+                                        "example": 0
+                                    }
                                 }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "Email address is not verified.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                },
-                                "example": {
-                                    "success": false,
-                                    "message": "Please verify your email before logging in."
+                            },
+                            "items": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/TeamFlatItem"
                                 }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "Validation error, if applicable.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ValidationErrorResponse"
-                                }
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Server error, if returned by the API.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                },
-                                "example": {
-                                    "success": false,
-                                    "message": "An unexpected server error occurred."
+                            },
+                            "pagination": {
+                                "type": "object",
+                                "properties": {
+                                    "total": {
+                                        "type": "integer",
+                                        "example": 0
+                                    },
+                                    "page": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "per_page": {
+                                        "type": "integer",
+                                        "example": 50
+                                    },
+                                    "total_pages": {
+                                        "type": "integer",
+                                        "example": 0
+                                    }
                                 }
                             }
                         }
                     }
-                },
-                "requestBody": {
-                    "description": "JSON payload",
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/UserLoginRequest"
+                }
+            },
+            "TeamBookingListItem": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 0
+                    },
+                    "booking_date": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "YYYY-MM-DD"
+                    },
+                    "booking_status": {
+                        "type": "string",
+                        "enum": [
+                            "booked",
+                            "completed",
+                            "cancelled",
+                            "refunded"
+                        ],
+                        "example": "booked"
+                    },
+                    "payment_status": {
+                        "type": "string",
+                        "enum": [
+                            "unpaid",
+                            "partial",
+                            "paid"
+                        ],
+                        "example": "partial"
+                    },
+                    "landshare_status": {
+                        "type": "string",
+                        "enum": [
+                            "active",
+                            "completed",
+                            "cancelled"
+                        ],
+                        "example": "active"
+                    },
+                    "approval_status": {
+                        "type": "string",
+                        "example": "not_required"
+                    },
+                    "approved_amount": {
+                        "type": "number",
+                        "nullable": true,
+                        "example": null
+                    },
+                    "transfer_status": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "lead": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "example": 0
+                            },
+                            "full_name": {
+                                "type": "string",
+                                "example": ""
+                            },
+                            "phone": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": ""
+                            },
+                            "email": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": null
+                            }
+                        }
+                    },
+                    "project": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "nullable": true,
+                                "example": 0
+                            },
+                            "name": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": ""
+                            }
+                        }
+                    },
+                    "flat": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "nullable": true,
+                                "example": 0
+                            },
+                            "flat_name": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": ""
+                            },
+                            "floor_no": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": ""
+                            },
+                            "sqft": {
+                                "type": "number",
+                                "nullable": true,
+                                "example": 0
+                            },
+                            "is_shop": {
+                                "type": "boolean",
+                                "example": false
+                            },
+                            "unit_type": {
+                                "type": "string",
+                                "example": "residential"
+                            },
+                            "price_value": {
+                                "type": "number",
+                                "nullable": true,
+                                "example": 0
+                            },
+                            "land_share_value": {
+                                "type": "number",
+                                "example": 0
+                            }
+                        }
+                    },
+                    "salesperson": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "nullable": true,
+                                "example": null
+                            },
+                            "name": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": null
+                            },
+                            "team_id": {
+                                "type": "integer",
+                                "nullable": true,
+                                "example": null
+                            },
+                            "team_name": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": null
+                            }
+                        }
+                    },
+                    "financials": {
+                        "type": "object",
+                        "properties": {
+                            "agreement_value": {
+                                "type": "number",
+                                "example": 0
+                            },
+                            "discount_amount": {
+                                "type": "number",
+                                "example": 0
+                            },
+                            "land_share_target": {
+                                "type": "number",
+                                "example": 0
+                            },
+                            "booking_money_paid": {
+                                "type": "number",
+                                "example": 0
+                            },
+                            "registration_money_paid": {
+                                "type": "number",
+                                "example": 0
+                            },
+                            "total_paid": {
+                                "type": "number",
+                                "example": 0
+                            },
+                            "total_verified_paid": {
+                                "type": "number",
+                                "example": 0
+                            },
+                            "total_pending_paid": {
+                                "type": "number",
+                                "example": 0
+                            },
+                            "land_share_verified_paid": {
+                                "type": "number",
+                                "example": 0
+                            },
+                            "land_share_pending_amount": {
+                                "type": "number",
+                                "example": 0
+                            },
+                            "land_share_due": {
+                                "type": "number",
+                                "example": 0
+                            },
+                            "pending_verify_count": {
+                                "type": "integer",
+                                "example": 0
+                            }
+                        }
+                    },
+                    "created_by": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "nullable": true,
+                                "example": null
+                            },
+                            "name": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": null
+                            }
+                        }
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "YYYY-MM-DD HH:MM:SS"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "nullable": true,
+                        "example": "YYYY-MM-DD HH:MM:SS"
+                    }
+                }
+            },
+            "TeamBookingsListResponse": {
+                "type": "object",
+                "required": [
+                    "success",
+                    "message",
+                    "data"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Bookings retrieved successfully"
+                    },
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "summary": {
+                                "type": "object",
+                                "properties": {
+                                    "total_bookings": {
+                                        "type": "integer",
+                                        "example": 0
+                                    },
+                                    "total_agreement_value": {
+                                        "type": "number",
+                                        "example": 0
+                                    },
+                                    "total_discount": {
+                                        "type": "number",
+                                        "example": 0
+                                    },
+                                    "total_verified_paid": {
+                                        "type": "number",
+                                        "example": 0
+                                    },
+                                    "total_pending_paid": {
+                                        "type": "number",
+                                        "example": 0
+                                    },
+                                    "total_land_share_due": {
+                                        "type": "number",
+                                        "example": 0
+                                    }
+                                }
+                            },
+                            "items": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/TeamBookingListItem"
+                                }
+                            },
+                            "pagination": {
+                                "type": "object",
+                                "properties": {
+                                    "total": {
+                                        "type": "integer",
+                                        "example": 0
+                                    },
+                                    "page": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "per_page": {
+                                        "type": "integer",
+                                        "example": 20
+                                    },
+                                    "total_pages": {
+                                        "type": "integer",
+                                        "example": 0
+                                    }
+                                }
+                            },
+                            "scope": {
+                                "type": "string",
+                                "enum": [
+                                    "all",
+                                    "managed",
+                                    "team",
+                                    "own"
+                                ],
+                                "example": "own"
+                            }
+                        }
+                    }
+                }
+            },
+            "TeamBookingDetailsResponse": {
+                "type": "object",
+                "required": [
+                    "success",
+                    "message",
+                    "data"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Booking details retrieved successfully"
+                    },
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "booking": {
+                                "type": "object",
+                                "description": "Booking metadata, client, project, flat, salesperson, and refund status."
+                            },
+                            "payment_summary": {
+                                "type": "object",
+                                "properties": {
+                                    "overview": {
+                                        "type": "object"
+                                    },
+                                    "booking_and_land_share": {
+                                        "type": "object"
+                                    },
+                                    "construction_and_emi": {
+                                        "type": "object"
+                                    },
+                                    "penalty": {
+                                        "type": "object"
+                                    },
+                                    "verification_counts": {
+                                        "type": "object",
+                                        "properties": {
+                                            "verified": {
+                                                "type": "integer",
+                                                "example": 0
+                                            },
+                                            "pending": {
+                                                "type": "integer",
+                                                "example": 0
+                                            },
+                                            "rejected": {
+                                                "type": "integer",
+                                                "example": 0
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "payments": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object"
+                                }
+                            },
+                            "emi_schedules": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "TeamSalesMembersResponse": {
+                "type": "object",
+                "required": [
+                    "success",
+                    "message",
+                    "data"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Sales team members retrieved successfully"
+                    },
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "scope": {
+                                "type": "string",
+                                "enum": [
+                                    "all",
+                                    "managed",
+                                    "team",
+                                    "own"
+                                ]
+                            },
+                            "can_assign": {
+                                "type": "boolean",
+                                "example": true
+                            },
+                            "total": {
+                                "type": "integer",
+                                "example": 0
+                            },
+                            "teams": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 0
+                                        },
+                                        "name": {
+                                            "type": "string",
+                                            "example": ""
+                                        }
+                                    }
+                                }
+                            },
+                            "members": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer",
+                                            "example": 0
+                                        },
+                                        "employee_id": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "example": null
+                                        },
+                                        "employee_db_id": {
+                                            "type": "integer",
+                                            "nullable": true,
+                                            "example": null
+                                        },
+                                        "full_name": {
+                                            "type": "string",
+                                            "example": ""
+                                        },
+                                        "user_name": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "example": null
+                                        },
+                                        "email": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "example": null
+                                        },
+                                        "phone": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "example": null
+                                        },
+                                        "avatar": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "example": null
+                                        },
+                                        "role_id": {
+                                            "type": "integer",
+                                            "example": 8
+                                        },
+                                        "secondary_role_id": {
+                                            "type": "integer",
+                                            "nullable": true,
+                                            "example": null
+                                        },
+                                        "role_name": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "example": "Sales Executive"
+                                        },
+                                        "designation_name": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "example": null
+                                        },
+                                        "team_id": {
+                                            "type": "integer",
+                                            "nullable": true,
+                                            "example": null
+                                        },
+                                        "team_name": {
+                                            "type": "string",
+                                            "nullable": true,
+                                            "example": null
+                                        },
+                                        "is_team_leader": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "is_sales_co_leader": {
+                                            "type": "boolean",
+                                            "example": false
+                                        },
+                                        "active_leads_count": {
+                                            "type": "integer",
+                                            "nullable": true,
+                                            "example": 0
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "TeamLeadAssignRequest": {
+                "type": "object",
+                "required": [
+                    "user_id"
+                ],
+                "properties": {
+                    "user_id": {
+                        "type": "integer",
+                        "example": 105,
+                        "description": "**Required.** Target sales member user ID (alias `to_user_id`). Must be within caller's team scope."
+                    },
+                    "lead_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        },
+                        "example": [
+                            123,
+                            124
+                        ],
+                        "description": "**Required** (or pass single `lead_id`). Max 200 leads per call."
+                    },
+                    "lead_id": {
+                        "type": "integer",
+                        "example": 123,
+                        "description": "Alternative to `lead_ids` for single-lead assignment."
+                    },
+                    "assigned_date": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2026-12-28",
+                        "description": "**Optional.** `YYYY-MM-DD`, defaults to today."
+                    },
+                    "notes": {
+                        "type": "string",
+                        "maxLength": 255,
+                        "example": "Reassigned for follow-up coverage"
+                    }
+                }
+            },
+            "TeamLeadAssignResponse": {
+                "type": "object",
+                "required": [
+                    "success",
+                    "message",
+                    "data"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Leads assigned successfully"
+                    },
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "assigned_count": {
+                                "type": "integer",
+                                "example": 1
+                            },
+                            "assigned_at": {
+                                "type": "string",
+                                "example": "YYYY-MM-DD HH:MM:SS"
+                            },
+                            "assigned_to": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": "integer",
+                                        "example": 0
+                                    },
+                                    "full_name": {
+                                        "type": "string",
+                                        "example": ""
+                                    },
+                                    "team_id": {
+                                        "type": "integer",
+                                        "nullable": true,
+                                        "example": null
+                                    },
+                                    "team_name": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "example": null
+                                    }
+                                }
+                            },
+                            "assigned_by": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": "integer",
+                                        "example": 0
+                                    },
+                                    "full_name": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "example": null
+                                    }
+                                }
+                            },
+                            "leads": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "lead_id": {
+                                            "type": "integer",
+                                            "example": 0
+                                        },
+                                        "previous_user_id": {
+                                            "type": "integer",
+                                            "nullable": true,
+                                            "example": null
+                                        },
+                                        "new_user_id": {
+                                            "type": "integer",
+                                            "example": 0
+                                        },
+                                        "previous_team_id": {
+                                            "type": "integer",
+                                            "nullable": true,
+                                            "example": null
+                                        },
+                                        "new_team_id": {
+                                            "type": "integer",
+                                            "nullable": true,
+                                            "example": null
+                                        },
+                                        "action_type": {
+                                            "type": "string",
+                                            "enum": [
+                                                "assigned",
+                                                "reassigned",
+                                                "bulk_assigned"
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "TeamLeadDeleteRequestPayload": {
+                "type": "object",
+                "required": [
+                    "lead_id",
+                    "reason"
+                ],
+                "properties": {
+                    "lead_id": {
+                        "type": "integer",
+                        "example": 123
+                    },
+                    "reason": {
+                        "type": "string",
+                        "minLength": 3,
+                        "maxLength": 1000,
+                        "example": "Duplicate entry / invalid number"
+                    }
+                }
+            },
+            "TeamLeadDeleteRequestResponse": {
+                "type": "object",
+                "required": [
+                    "success",
+                    "message",
+                    "data"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Delete request submitted successfully"
+                    },
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "example": 0
+                            },
+                            "lead_id": {
+                                "type": "integer",
+                                "example": 0
+                            },
+                            "lead_name": {
+                                "type": "string",
+                                "example": ""
+                            },
+                            "team_id": {
+                                "type": "integer",
+                                "nullable": true,
+                                "example": null
+                            },
+                            "requested_by": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": "integer",
+                                        "example": 0
+                                    },
+                                    "full_name": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "example": null
+                                    }
+                                }
+                            },
+                            "reason": {
+                                "type": "string",
+                                "example": ""
+                            },
+                            "status": {
+                                "type": "string",
+                                "example": "pending"
+                            },
+                            "created_at": {
+                                "type": "string",
+                                "example": "YYYY-MM-DD HH:MM:SS"
+                            }
+                        }
+                    }
+                }
+            },
+            "TeamSalesSummaryResponse": {
+                "type": "object",
+                "required": [
+                    "success",
+                    "message",
+                    "data"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Sales summary retrieved successfully"
+                    },
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "scope": {
+                                "type": "string",
+                                "enum": [
+                                    "all",
+                                    "managed",
+                                    "team",
+                                    "own"
+                                ]
+                            },
+                            "period": {
+                                "type": "object",
+                                "properties": {
+                                    "preset": {
+                                        "type": "string",
+                                        "example": "this_month"
+                                    },
+                                    "from_date": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "example": "YYYY-MM-DD"
+                                    },
+                                    "to_date": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "example": "YYYY-MM-DD"
+                                    },
+                                    "label": {
+                                        "type": "string",
+                                        "example": ""
+                                    }
+                                }
+                            },
+                            "leads": {
+                                "type": "object"
+                            },
+                            "followups_and_visits": {
+                                "type": "object"
+                            },
+                            "bookings_and_collections": {
+                                "type": "object"
+                            },
+                            "delete_requests": {
+                                "type": "object",
+                                "properties": {
+                                    "pending": {
+                                        "type": "integer",
+                                        "example": 0
+                                    }
+                                }
+                            },
+                            "targets": {
+                                "type": "object",
+                                "properties": {
+                                    "booking_target": {
+                                        "type": "integer",
+                                        "example": 0
+                                    },
+                                    "booking_value_target": {
+                                        "type": "number",
+                                        "example": 0
+                                    },
+                                    "site_visit_target": {
+                                        "type": "integer",
+                                        "example": 0
+                                    }
+                                }
+                            },
+                            "members": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object"
+                                }
                             }
                         }
                     }
                 }
             }
-        },
+        }
+    },
+    "paths": {
         "/team/login": {
             "post": {
                 "tags": [
@@ -6450,350 +7535,7 @@
                 ]
             }
         },
-        "/register": {
-            "post": {
-                "tags": [
-                    "Authentication"
-                ],
-                "summary": "Register a user and send an email OTP",
-                "operationId": "registerUser",
-                "responses": {
-                    "200": {
-                        "description": "Successful operation",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/RegisterResponse"
-                                }
-                            }
-                        }
-                    },
-                    "201": {
-                        "description": "Registration successful.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/RegisterResponse"
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "Validation failed.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ValidationErrorResponse"
-                                }
-                            }
-                        }
-                    }
-                },
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/RegisterRequest"
-                            }
-                        }
-                    }
-                },
-                "description": "Requires name, email, phone, and password (minimum 8 characters). purposes is optional. OTP expires after 10 minutes."
-            }
-        },
-        "/verify-otp": {
-            "post": {
-                "tags": [
-                    "Authentication"
-                ],
-                "summary": "Verify email OTP and issue an authentication token",
-                "operationId": "verifyEmailOtp",
-                "responses": {
-                    "200": {
-                        "description": "Successful operation",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/VerifyOtpResponse"
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "OTP is invalid, missing, or expired.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                },
-                                "example": {
-                                    "success": false,
-                                    "message": "Bad request."
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "User not found.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                },
-                                "example": {
-                                    "success": false,
-                                    "message": "Resource not found."
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "Validation failed.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ValidationErrorResponse"
-                                }
-                            }
-                        }
-                    }
-                },
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/VerifyOtpRequest"
-                            }
-                        }
-                    }
-                },
-                "description": "OTP must be a 6-digit code. Successful verification marks the user as verified, deletes OTP records, and returns a Sanctum token."
-            }
-        },
-        "/resend-otp": {
-            "post": {
-                "tags": [
-                    "Authentication"
-                ],
-                "summary": "Resend email verification OTP",
-                "operationId": "resendEmailOtp",
-                "responses": {
-                    "200": {
-                        "description": "Successful operation",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiMessageResponse"
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "User not found or already verified.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                },
-                                "example": {
-                                    "success": false,
-                                    "message": "Bad request."
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "Validation failed.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ValidationErrorResponse"
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Wait at least 60 seconds before requesting another code.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                },
-                                "example": {
-                                    "success": false,
-                                    "message": "Too many requests. Please try again later."
-                                }
-                            }
-                        }
-                    }
-                },
-                "description": "Request body: JSON { email }. The resend endpoint enforces a 60-second cooldown; the new OTP expires after 10 minutes.",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/ResendOtpRequest"
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/auth/social-login": {
-            "post": {
-                "tags": [
-                    "Authentication"
-                ],
-                "summary": "Google / Facebook Social Login",
-                "description": "Verifies a Google ID token or Facebook user access token server-side, auto-registers or links the user as verified, and issues a Laravel Sanctum bearer token for Web & Mobile access.",
-                "operationId": "post_auth_social_login",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/SocialLoginRequest"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Authentication successful.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/SocialLoginResponse"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Invalid, expired, or unverified provider token.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                },
-                                "example": {
-                                    "success": false,
-                                    "message": "Invalid or expired Google token."
-                                }
-                            }
-                        }
-                    },
-                    "409": {
-                        "description": "Email already linked to a different account on this provider.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                },
-                                "example": {
-                                    "success": false,
-                                    "message": "This email is already linked to another google account."
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "Validation failed.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ValidationErrorResponse"
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Rate limit exceeded.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                },
-                                "example": {
-                                    "success": false,
-                                    "message": "Too many requests. Please try again later."
-                                }
-                            }
-                        }
-                    },
-                    "502": {
-                        "description": "Provider verification endpoint unavailable.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                },
-                                "example": {
-                                    "success": false,
-                                    "message": "Unable to verify Google token at the moment."
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
         "/logout": {
-            "post": {
-                "tags": [
-                    "Authentication"
-                ],
-                "summary": "Logout user and revoke Sanctum token",
-                "description": "Revokes the current Bearer token by default, or all active user tokens across all devices when all_devices is true.",
-                "operationId": "post_logout",
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ],
-                "requestBody": {
-                    "required": false,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/LogoutRequest"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Logged out successfully",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiMessageResponse"
-                                },
-                                "example": {
-                                    "success": true,
-                                    "message": "Logged out successfully."
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthenticated",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                },
-                                "example": {
-                                    "success": false,
-                                    "message": "Unauthenticated. Bearer token is required."
-                                }
-                            }
-                        }
-                    }
-                }
-            },
             "get": {
                 "tags": [
                     "TPHL Teams"
@@ -6853,418 +7595,6 @@
                     {
                         "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api/team",
                         "description": "TPHL Team Staging API"
-                    }
-                ]
-            }
-        },
-        "/forgot-password": {
-            "post": {
-                "tags": [
-                    "Authentication"
-                ],
-                "summary": "Send password reset OTP",
-                "description": "Sends a 6-digit password reset OTP valid for 10 minutes to the registered email (60-second resend cooldown).",
-                "operationId": "post_forgot_password",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/ForgotPasswordRequest"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "OTP sent successfully",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ForgotPasswordResponse"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "User not found",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                },
-                                "example": {
-                                    "success": false,
-                                    "message": "User not found."
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "Validation failed",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ValidationErrorResponse"
-                                }
-                            }
-                        }
-                    },
-                    "429": {
-                        "description": "Cooldown active (wait 60 seconds)",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                },
-                                "example": {
-                                    "success": false,
-                                    "message": "Please wait before requesting a new password reset code."
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/forgot-password/verify-otp": {
-            "post": {
-                "tags": [
-                    "Authentication"
-                ],
-                "summary": "Verify password reset OTP",
-                "description": "Validates that the 6-digit OTP is valid and unexpired without deleting it, so the client can proceed to POST /reset-password.",
-                "operationId": "post_forgot_password_verify_otp",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/VerifyForgotPasswordOtpRequest"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "OTP verified successfully",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ForgotPasswordResponse"
-                                },
-                                "example": {
-                                    "success": true,
-                                    "message": "OTP verified successfully. You may now reset your password.",
-                                    "data": {
-                                        "email": "user@example.com"
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "Invalid or expired password reset code",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                },
-                                "example": {
-                                    "success": false,
-                                    "message": "Invalid or expired password reset code."
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "User not found",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                },
-                                "example": {
-                                    "success": false,
-                                    "message": "User not found."
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "Validation failed",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ValidationErrorResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/reset-password": {
-            "post": {
-                "tags": [
-                    "Authentication"
-                ],
-                "summary": "Reset password with OTP",
-                "description": "Verifies the 6-digit OTP, updates the password, deletes the OTP record, and revokes all existing Sanctum tokens for the user.",
-                "operationId": "post_reset_password",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/ResetPasswordRequest"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Password reset successfully",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiMessageResponse"
-                                },
-                                "example": {
-                                    "success": true,
-                                    "message": "Password has been reset successfully."
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "Invalid or expired password reset code",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                },
-                                "example": {
-                                    "success": false,
-                                    "message": "Invalid or expired password reset code."
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "User not found",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                },
-                                "example": {
-                                    "success": false,
-                                    "message": "User not found."
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "Validation failed",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ValidationErrorResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/change-password": {
-            "post": {
-                "tags": [
-                    "Authentication"
-                ],
-                "summary": "Change authenticated user's password",
-                "description": "Verifies the current password before updating to the new password (minimum 8 characters, must differ from current password).",
-                "operationId": "post_change_password",
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/ChangePasswordRequest"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Password changed successfully",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiMessageResponse"
-                                },
-                                "example": {
-                                    "success": true,
-                                    "message": "Password changed successfully."
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "Current password is incorrect",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                },
-                                "example": {
-                                    "success": false,
-                                    "message": "Current password is incorrect."
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthenticated",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                },
-                                "example": {
-                                    "success": false,
-                                    "message": "Unauthenticated. Bearer token is required."
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "Validation failed",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ValidationErrorResponse"
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/account-delete-request.php": {
-            "post": {
-                "tags": [
-                    "Authentication"
-                ],
-                "summary": "Execute this endpoint",
-                "operationId": "post_account_delete_request_php",
-                "responses": {
-                    "200": {
-                        "description": "Successful operation",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "success": {
-                                            "type": "boolean",
-                                            "example": true
-                                        },
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Delete request submitted."
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "Bad request, if returned by this endpoint.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                },
-                                "example": {
-                                    "success": false,
-                                    "message": "Bad request."
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthenticated or invalid credentials, if applicable.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                },
-                                "example": {
-                                    "success": false,
-                                    "message": "Unauthenticated. Bearer token is required."
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "Validation error, if applicable.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ValidationErrorResponse"
-                                }
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Server error, if returned by the API.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ApiError"
-                                },
-                                "example": {
-                                    "success": false,
-                                    "message": "An unexpected server error occurred."
-                                }
-                            }
-                        }
-                    }
-                },
-                "requestBody": {
-                    "description": "JSON payload",
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "required": [
-                                    "user_id"
-                                ],
-                                "properties": {
-                                    "user_id": {
-                                        "type": "string",
-                                        "example": "usr_123"
-                                    },
-                                    "reason": {
-                                        "type": "string",
-                                        "example": "No longer required"
-                                    }
-                                }
-                            }
-                        }
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
                     }
                 ]
             }
@@ -9501,8 +9831,8 @@
                 "tags": [
                     "Attendance"
                 ],
-                "summary": "Save Manual Attendance",
-                "description": "Creates or corrects one employee's attendance for one day, without a selfie image.\n\n- If a record already exists for that date it is **overwritten**. Omitted `check_in` / `check_out` keep their saved values.\n- `absent` clears both times.\n- Any logged-in user can currently call this for any employee. The caller is recorded as `given_by`.\n- On staging this changes real records.",
+                "summary": "Submit Missed / Manual Punch Request",
+                "description": "Submits a missed/manual check-in or check-out request via `multipart/form-data` with a 2-stage Supervisor -> HR approval workflow and optional proof image upload (JPG/PNG/WEBP/GIF, max 10 MB).\n\n- **Rejects non-`multipart/form-data` requests with `415 Unsupported Media Type`.**\n- **Rejects duplicate pending requests** for the same `date` + `punch_type` with `409 Conflict`.\n- Uploaded proof images are served via `GET /team/attendance/image?file=<filename>`.",
                 "operationId": "post_team_attendance_manual",
                 "servers": [
                     {
@@ -9517,8 +9847,9 @@
                 ],
                 "requestBody": {
                     "required": true,
+                    "description": "**Required:** `date`, `punch_type`, `time`, `reason` | **Optional:** `note`, `proof`",
                     "content": {
-                        "application/json": {
+                        "multipart/form-data": {
                             "schema": {
                                 "$ref": "#/components/schemas/TeamAttendanceManualRequest"
                             }
@@ -9526,18 +9857,65 @@
                     }
                 },
                 "responses": {
-                    "200": {
-                        "description": "Manual attendance saved.",
+                    "201": {
+                        "description": "Missed punch request submitted successfully.",
                         "content": {
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/TeamAttendanceManualResponse"
+                                },
+                                "example": {
+                                    "success": true,
+                                    "message": "Missed punch request submitted successfully. Awaiting Supervisor review.",
+                                    "data": {
+                                        "id": 0,
+                                        "employee_id": 0,
+                                        "office_id": null,
+                                        "employee_name": "Tamal Paul",
+                                        "attendance_id": null,
+                                        "attendance_date": "2026-12-27",
+                                        "punch_type": "check_in",
+                                        "punch_time": "09:24 AM",
+                                        "punch_datetime": "2026-12-27 09:24:00",
+                                        "reason": "Biometric didn't read",
+                                        "note": null,
+                                        "proof": {
+                                            "filename": "manual_xxx.png",
+                                            "url": "/TPHL-ERP/api/team/attendance/image?file=manual_xxx.png",
+                                            "size_bytes": 0
+                                        },
+                                        "approval_status": "pending_supervisor",
+                                        "display_status": "Pending",
+                                        "supervisor_status": "pending",
+                                        "hr_status": "pending",
+                                        "approval_timeline": [
+                                            {
+                                                "stage": "supervisor",
+                                                "label": "Supervisor Review",
+                                                "status": "pending",
+                                                "actor": null,
+                                                "timestamp": null,
+                                                "remarks": null
+                                            },
+                                            {
+                                                "stage": "hr",
+                                                "label": "HR Review",
+                                                "status": "pending",
+                                                "actor": null,
+                                                "timestamp": null,
+                                                "remarks": null
+                                            }
+                                        ],
+                                        "cancelled_at": null,
+                                        "created_at": "2026-12-28 11:00:00",
+                                        "updated_at": "2026-12-28 11:00:00"
+                                    }
                                 }
                             }
                         }
                     },
                     "400": {
-                        "description": "Missing or invalid field, future date, bad time, or invalid JSON.",
+                        "description": "Missing/invalid field, future date, invalid time, check_out earlier than check_in, or invalid proof image.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -9545,7 +9923,7 @@
                                 },
                                 "example": {
                                     "success": false,
-                                    "message": "employee_id, date, status and note are required.",
+                                    "message": "Invalid punch_type. Use check_in or check_out.",
                                     "data": null
                                 }
                             }
@@ -9567,7 +9945,7 @@
                         }
                     },
                     "404": {
-                        "description": "Employee not found.",
+                        "description": "No employee profile linked to this account.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -9575,7 +9953,7 @@
                                 },
                                 "example": {
                                     "success": false,
-                                    "message": "Employee not found.",
+                                    "message": "No employee profile linked to this account.",
                                     "data": null
                                 }
                             }
@@ -9596,8 +9974,8 @@
                             }
                         }
                     },
-                    "500": {
-                        "description": "Database error.",
+                    "409": {
+                        "description": "A pending missed punch request already exists for this date and punch type.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -9605,7 +9983,39 @@
                                 },
                                 "example": {
                                     "success": false,
-                                    "message": "Failed to save manual attendance.",
+                                    "message": "A pending missed punch request already exists for this date and punch type.",
+                                    "data": {
+                                        "existing_request_id": 12
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "Non-multipart/form-data Content-Type rejected.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Invalid Content-Type. Use multipart/form-data to submit a missed punch request.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server/database error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Failed to submit missed punch request. Please try again.",
                                     "data": null
                                 }
                             }
@@ -11892,6 +12302,1134 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ApiError"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/team/flats": {
+            "get": {
+                "tags": [
+                    "Booking & Payment"
+                ],
+                "summary": "Get Flats Inventory",
+                "description": "Read-only project flats/units inventory with availability summary counts (`total`, `available`, `booked`, `sold`) and active booking metadata.",
+                "operationId": "get_team_flats",
+                "servers": [
+                    {
+                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
+                        "description": "TPHL Team Staging API"
+                    }
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "project_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "description": "**Optional.** Filter flats by project ID."
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "available",
+                                "booked",
+                                "sold"
+                            ]
+                        },
+                        "description": "**Optional.** Filter by flat status (`available`, `booked`, `sold`)."
+                    },
+                    {
+                        "name": "unit_type",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "**Optional.** Filter by unit type."
+                    },
+                    {
+                        "name": "is_shop",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ]
+                        },
+                        "description": "**Optional.** Filter commercial shop units (`1` = shop, `0` = residential)."
+                    },
+                    {
+                        "name": "floor_no",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "**Optional.** Filter by floor number."
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "**Optional.** Search by flat name, project name, or client name."
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 1
+                        },
+                        "description": "**Optional.** Page number (default: `1`)."
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 200,
+                            "default": 50
+                        },
+                        "description": "**Optional.** Items per page (default: `50`, max: `200`)."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Flats retrieved successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamFlatsResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Unauthenticated. Valid Bearer token required.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Method not allowed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Method not allowed. Use GET.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Validation failed",
+                                    "data": {}
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Could not retrieve flats.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/team/bookings": {
+            "get": {
+                "tags": [
+                    "Booking & Payment"
+                ],
+                "summary": "Get Role-Scoped Booking List",
+                "description": "Read-only role-scoped booking list with financial summary totals, pagination, and date/status/search filters. Defaults to active non-refunded bookings (`booked` / `completed`).",
+                "operationId": "get_team_bookings",
+                "servers": [
+                    {
+                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
+                        "description": "TPHL Team Staging API"
+                    }
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "booking_status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "booked",
+                                "completed",
+                                "cancelled",
+                                "refunded",
+                                "all"
+                            ]
+                        },
+                        "description": "**Optional.** Filter by booking status (`booked`, `completed`, `cancelled`, `refunded`, `all`)."
+                    },
+                    {
+                        "name": "payment_status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "unpaid",
+                                "partial",
+                                "paid"
+                            ]
+                        },
+                        "description": "**Optional.** Filter by payment status (`unpaid`, `partial`, `paid`)."
+                    },
+                    {
+                        "name": "approval_status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "not_required",
+                                "pending",
+                                "approved",
+                                "rejected",
+                                "partial"
+                            ]
+                        },
+                        "description": "**Optional.** Filter by approval status (`not_required`, `pending`, `approved`, `rejected`, `partial`)."
+                    },
+                    {
+                        "name": "lead_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "description": "**Optional.** Filter by lead ID."
+                    },
+                    {
+                        "name": "project_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "description": "**Optional.** Filter by project ID."
+                    },
+                    {
+                        "name": "from_date",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "description": "**Optional.** Start booking date (`YYYY-MM-DD`)."
+                    },
+                    {
+                        "name": "to_date",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "description": "**Optional.** End booking date (`YYYY-MM-DD`)."
+                    },
+                    {
+                        "name": "year",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "**Optional.** Filter by booking year (ignored when `from_date`/`to_date` is set)."
+                    },
+                    {
+                        "name": "month",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 12
+                        },
+                        "description": "**Optional.** Filter by booking month 1–12 (ignored when `from_date`/`to_date` is set)."
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "**Optional.** Search by booking ID, client name, phone, flat name, or project name."
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "default": 1
+                        },
+                        "description": "**Optional.** Page number (default: `1`)."
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100,
+                            "default": 20
+                        },
+                        "description": "**Optional.** Items per page (default: `20`, max: `100`)."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Bookings retrieved successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamBookingsListResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Unauthenticated. Valid Bearer token required.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Method not allowed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Method not allowed. Use GET.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Validation failed",
+                                    "data": {}
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Could not retrieve bookings.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/team/bookings/details": {
+            "get": {
+                "tags": [
+                    "Booking & Payment"
+                ],
+                "summary": "Get Booking Payment & EMI Details",
+                "description": "Returns a single booking's full details, 1:1 ERP payment/due breakdown, payment transactions, EMI schedules, and refund status.",
+                "operationId": "get_team_booking_details",
+                "servers": [
+                    {
+                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
+                        "description": "TPHL Team Staging API"
+                    }
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "example": 123
+                        },
+                        "description": "**Required.** Booking ID (alias: `booking_id`)."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Booking details retrieved successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamBookingDetailsResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Unauthenticated. Valid Bearer token required.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Booking not found or outside caller's scope.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Booking not found.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Method not allowed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Method not allowed. Use GET.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid or missing booking id.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Invalid or missing booking id. Use ?id=123 or ?booking_id=123",
+                                    "data": null
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/team/sales/team-members": {
+            "get": {
+                "tags": [
+                    "Leader / Manager"
+                ],
+                "summary": "Get Assignable Sales Team Members",
+                "description": "Returns assignable sales team members within the caller's role scope (`all`, `managed`, `team`, or `own`), along with scoped teams and optional active lead workload counts.",
+                "operationId": "get_team_sales_members",
+                "servers": [
+                    {
+                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
+                        "description": "TPHL Team Staging API"
+                    }
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "team_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "description": "**Optional.** Filter by team ID (within caller's scope)."
+                    },
+                    {
+                        "name": "role_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "description": "**Optional.** Filter by primary or secondary role ID."
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "**Optional.** Search by name, username, email, phone, or team name."
+                    },
+                    {
+                        "name": "include_workload",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ],
+                            "default": 1
+                        },
+                        "description": "**Optional.** Include `active_leads_count` per member (`1` = yes, `0` = no; default: `1`)."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sales team members retrieved successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamSalesMembersResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Unauthenticated. Valid Bearer token required.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Method not allowed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Method not allowed. Use GET.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Could not retrieve team members.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/team/leads/assign": {
+            "post": {
+                "tags": [
+                    "Leader / Manager"
+                ],
+                "summary": "Assign or Reassign Leads (Single / Bulk)",
+                "description": "Assigns or reassigns one or up to 200 leads to a target sales user within the caller's managed team scope, recording history and sending notifications. Restricted to Team Leaders, Sales Managers, Head of Sales, and Management.",
+                "operationId": "post_team_leads_assign",
+                "servers": [
+                    {
+                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
+                        "description": "TPHL Team Staging API"
+                    }
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "description": "**Required:** `user_id`, and `lead_ids` (or `lead_id`) | **Optional:** `assigned_date`, `notes`",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TeamLeadAssignRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Leads assigned successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamLeadAssignResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid JSON body.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Invalid JSON body.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Unauthenticated. Valid Bearer token required.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden (no assign permission, or target user/leads outside managed team scope).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Only Team Leaders, Sales Managers, Head of Sales, or Management can assign leads.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Target user or one or more leads not found.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Target user not found.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Method not allowed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Method not allowed. Use POST.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Validation failed",
+                                    "data": {}
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Could not assign leads.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/team/leads/delete-request": {
+            "post": {
+                "tags": [
+                    "Leader / Manager"
+                ],
+                "summary": "Submit Lead Delete Request",
+                "description": "Submits a pending lead deletion request for approval. Prevents duplicate pending requests for the same lead (`409 Conflict`).",
+                "operationId": "post_team_leads_delete_request",
+                "servers": [
+                    {
+                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
+                        "description": "TPHL Team Staging API"
+                    }
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "description": "**Required:** `lead_id`, `reason`",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TeamLeadDeleteRequestPayload"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Delete request submitted successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamLeadDeleteRequestResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid JSON body.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Invalid JSON body.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Unauthenticated. Valid Bearer token required.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Lead not found or outside caller's scope.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Lead not found.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Method not allowed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Method not allowed. Use POST.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "A delete request is already pending for this lead.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "A delete request is already pending for this lead.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Validation failed",
+                                    "data": {}
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Could not submit delete request.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/team/sales/summary": {
+            "get": {
+                "tags": [
+                    "Leader / Manager"
+                ],
+                "summary": "Get Own or Team Sales Summary KPIs",
+                "description": "Returns sales KPIs across leads, follow-ups/visits, bookings & collections, pending delete requests, targets, and optional per-member breakdown scoped to caller's role.",
+                "operationId": "get_team_sales_summary",
+                "servers": [
+                    {
+                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
+                        "description": "TPHL Team Staging API"
+                    }
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "preset",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "today",
+                                "yesterday",
+                                "weekly",
+                                "this_month",
+                                "this_cycle",
+                                "last_cycle",
+                                "all"
+                            ]
+                        },
+                        "description": "**Optional.** Date preset (`today`, `yesterday`, `weekly`, `this_month`, `this_cycle`, `last_cycle`, `all`)."
+                    },
+                    {
+                        "name": "from_date",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "description": "**Optional.** Custom start date (`YYYY-MM-DD`)."
+                    },
+                    {
+                        "name": "to_date",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "description": "**Optional.** Custom end date (`YYYY-MM-DD`)."
+                    },
+                    {
+                        "name": "year",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "**Optional.** Filter year (when `from_date`/`to_date` not set)."
+                    },
+                    {
+                        "name": "month",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 12
+                        },
+                        "description": "**Optional.** Filter month 1–12 (when `from_date`/`to_date` not set)."
+                    },
+                    {
+                        "name": "project_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "description": "**Optional.** Filter summary metrics by project ID."
+                    },
+                    {
+                        "name": "team_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "description": "**Optional.** Filter by team ID (within caller's scope)."
+                    },
+                    {
+                        "name": "include_members",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ]
+                        },
+                        "description": "**Optional.** Include per-member KPI breakdown (`1` = yes, `0` = no; defaults to `1` for leaders/managers, `0` for own scope)."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Sales summary retrieved successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamSalesSummaryResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Unauthenticated. Valid Bearer token required.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Method not allowed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Method not allowed. Use GET.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Validation failed",
+                                    "data": {}
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Could not retrieve sales summary.",
+                                    "data": null
                                 }
                             }
                         }

@@ -75,6 +75,10 @@
         {
             "name": "Profile",
             "description": "Employee self-service profile endpoints (web session & form POST): view profile page, update profile information, upload profile photo, and change login password."
+        },
+        {
+            "name": "Holidays",
+            "description": "TPHL Team holiday calendar endpoints: list and inspect holidays (all employees) and create/update/delete holidays (HR / Admin only)."
         }
     ],
     "components": {
@@ -9574,6 +9578,415 @@
                         "example": "Your ERP login password has been updated successfully!"
                     }
                 }
+            },
+            "TeamHolidayItem": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 0
+                    },
+                    "title": {
+                        "type": "string",
+                        "example": "string"
+                    },
+                    "start_date": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2026-12-16"
+                    },
+                    "end_date": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2026-12-16"
+                    },
+                    "days_count": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "day_name": {
+                        "type": "string",
+                        "example": "Wednesday"
+                    },
+                    "applies_to": {
+                        "type": "string",
+                        "enum": [
+                            "all",
+                            "department",
+                            "employee"
+                        ],
+                        "example": "all"
+                    },
+                    "department": {
+                        "type": "object",
+                        "nullable": true,
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "example": 0
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "string"
+                            }
+                        }
+                    },
+                    "employee": {
+                        "type": "object",
+                        "nullable": true,
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "example": 0
+                            },
+                            "code": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "string"
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "string"
+                            }
+                        }
+                    },
+                    "is_today": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "is_upcoming": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "is_past": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "example": "2026-12-30 17:00:00"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "example": "2026-12-30 17:00:00"
+                    }
+                }
+            },
+            "TeamHolidayListResponse": {
+                "type": "object",
+                "required": [
+                    "success",
+                    "message",
+                    "data"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Holidays retrieved successfully."
+                    },
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "filters": {
+                                "type": "object",
+                                "properties": {
+                                    "year": {
+                                        "oneOf": [
+                                            {
+                                                "type": "integer"
+                                            },
+                                            {
+                                                "type": "string"
+                                            }
+                                        ],
+                                        "nullable": true,
+                                        "example": 2026
+                                    },
+                                    "month": {
+                                        "oneOf": [
+                                            {
+                                                "type": "integer"
+                                            },
+                                            {
+                                                "type": "string"
+                                            }
+                                        ],
+                                        "nullable": true,
+                                        "example": null
+                                    },
+                                    "scope": {
+                                        "type": "string",
+                                        "enum": [
+                                            "my",
+                                            "all"
+                                        ],
+                                        "example": "my"
+                                    },
+                                    "applies_to": {
+                                        "type": "string",
+                                        "enum": [
+                                            "all",
+                                            "department",
+                                            "employee"
+                                        ],
+                                        "nullable": true,
+                                        "example": null
+                                    },
+                                    "upcoming": {
+                                        "type": "boolean",
+                                        "example": false
+                                    },
+                                    "search": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "example": null
+                                    }
+                                }
+                            },
+                            "can_manage": {
+                                "type": "boolean",
+                                "example": false
+                            },
+                            "summary": {
+                                "type": "object",
+                                "properties": {
+                                    "total_holidays": {
+                                        "type": "integer",
+                                        "example": 0
+                                    },
+                                    "total_days": {
+                                        "type": "integer",
+                                        "example": 0
+                                    },
+                                    "this_month_holidays": {
+                                        "type": "integer",
+                                        "example": 0
+                                    },
+                                    "upcoming_holidays": {
+                                        "type": "integer",
+                                        "example": 0
+                                    },
+                                    "next_holiday": {
+                                        "type": "object",
+                                        "nullable": true,
+                                        "properties": {
+                                            "id": {
+                                                "type": "integer",
+                                                "example": 0
+                                            },
+                                            "title": {
+                                                "type": "string",
+                                                "example": "string"
+                                            },
+                                            "start_date": {
+                                                "type": "string",
+                                                "format": "date",
+                                                "example": "2026-12-31"
+                                            },
+                                            "end_date": {
+                                                "type": "string",
+                                                "format": "date",
+                                                "example": "2026-12-31"
+                                            },
+                                            "days_count": {
+                                                "type": "integer",
+                                                "example": 1
+                                            },
+                                            "days_until": {
+                                                "type": "integer",
+                                                "example": 0
+                                            }
+                                        }
+                                    }
+                                }
+                            },
+                            "items": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/TeamHolidayItem"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "TeamHolidaySingleResponse": {
+                "type": "object",
+                "required": [
+                    "success",
+                    "message",
+                    "data"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Holiday details retrieved successfully."
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/TeamHolidayItem"
+                    }
+                }
+            },
+            "TeamHolidayStoreRequest": {
+                "type": "object",
+                "required": [
+                    "title",
+                    "start_date"
+                ],
+                "properties": {
+                    "title": {
+                        "type": "string",
+                        "example": "Victory Day",
+                        "description": "**Required.** Holiday title."
+                    },
+                    "start_date": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2026-12-16",
+                        "description": "**Required.** Holiday start date (`YYYY-MM-DD`)."
+                    },
+                    "end_date": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2026-12-16",
+                        "description": "**Optional.** Holiday end date (`YYYY-MM-DD`). Defaults to `start_date` if omitted."
+                    },
+                    "applies_to": {
+                        "type": "string",
+                        "enum": [
+                            "all",
+                            "department",
+                            "employee"
+                        ],
+                        "default": "all",
+                        "example": "all",
+                        "description": "**Optional.** Scope of holiday: `all` (default), `department` (requires `department_id`), or `employee` (requires `employee_id` or `employee_ids`)."
+                    },
+                    "department_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "description": "**Required when `applies_to=department` (Optional otherwise).** Target department ID."
+                    },
+                    "employee_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "description": "**Required when `applies_to=employee` and `employee_ids` is omitted (Optional otherwise).** Target employee DB ID."
+                    },
+                    "employee_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "description": "**Optional.** Array of employee DB IDs for bulk creation when `applies_to=employee`. Returns `{ created_count, items }`."
+                    }
+                }
+            },
+            "TeamHolidayUpdateRequest": {
+                "type": "object",
+                "required": [
+                    "id"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "example": 8,
+                        "description": "**Required.** Holiday ID to update."
+                    },
+                    "title": {
+                        "type": "string",
+                        "example": "Victory Day",
+                        "description": "**Optional.** Updated holiday title."
+                    },
+                    "start_date": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2026-12-16",
+                        "description": "**Optional.** Updated start date (`YYYY-MM-DD`)."
+                    },
+                    "end_date": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2026-12-16",
+                        "description": "**Optional.** Updated end date (`YYYY-MM-DD`)."
+                    },
+                    "applies_to": {
+                        "type": "string",
+                        "enum": [
+                            "all",
+                            "department",
+                            "employee"
+                        ],
+                        "example": "all",
+                        "description": "**Optional.** Updated scope (`all`, `department`, or `employee`)."
+                    },
+                    "department_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "nullable": true,
+                        "description": "**Optional.** Target department ID (required when changing `applies_to` to `department`)."
+                    },
+                    "employee_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "nullable": true,
+                        "description": "**Optional.** Target employee DB ID (required when changing `applies_to` to `employee`)."
+                    }
+                }
+            },
+            "TeamHolidayDeleteRequest": {
+                "type": "object",
+                "required": [
+                    "id"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "example": 8,
+                        "description": "**Required.** Holiday ID to delete."
+                    }
+                }
+            },
+            "TeamHolidayDeleteResponse": {
+                "type": "object",
+                "required": [
+                    "success",
+                    "message",
+                    "data"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Holiday deleted successfully."
+                    },
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "deleted_id": {
+                                "type": "integer",
+                                "example": 8
+                            },
+                            "title": {
+                                "type": "string",
+                                "example": "string"
+                            }
+                        }
+                    }
+                }
             }
         }
     },
@@ -18279,6 +18692,780 @@
                                             "message": "Old password is incorrect."
                                         }
                                     }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/team/holidays": {
+            "get": {
+                "tags": [
+                    "Holidays"
+                ],
+                "summary": "List Holidays (All Employees)",
+                "description": "Lists holidays applicable to the authenticated employee by default (`scope=my`), along with summary totals and `next_holiday`. HR / Admin users may pass `scope=all` to view all holidays across the organization.",
+                "operationId": "get_team_holidays",
+                "servers": [
+                    {
+                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
+                        "description": "TPHL Team Staging API"
+                    }
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "year",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "2026"
+                        },
+                        "description": "**Optional.** Year filter (`YYYY`, defaults to current year) or `all`."
+                    },
+                    {
+                        "name": "month",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "**Optional.** Month filter (`1`–`12` or `YYYY-MM`)."
+                    },
+                    {
+                        "name": "scope",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "my",
+                                "all"
+                            ],
+                            "default": "my"
+                        },
+                        "description": "**Optional.** `my` (default — holidays applicable to the caller) or `all` (HR/Admin only)."
+                    },
+                    {
+                        "name": "applies_to",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "all",
+                                "department",
+                                "employee"
+                            ]
+                        },
+                        "description": "**Optional.** Filter by holiday scope (`all`, `department`, `employee`)."
+                    },
+                    {
+                        "name": "upcoming",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ]
+                        },
+                        "description": "**Optional.** Pass `1` to return only upcoming holidays."
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "**Optional.** Search holidays by title."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Holidays retrieved successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamHolidayListResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid query parameter.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Invalid year or month filter.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Unauthenticated. Valid Bearer token required.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden (e.g. non-HR requesting scope=all).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "You do not have permission to view all holidays.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Method not allowed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Method not allowed. Use GET.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/team/holidays/show": {
+            "get": {
+                "tags": [
+                    "Holidays"
+                ],
+                "summary": "Get Single Holiday Details (All Employees)",
+                "description": "Retrieves details for a single holiday by ID.",
+                "operationId": "get_team_holidays_show",
+                "servers": [
+                    {
+                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
+                        "description": "TPHL Team Staging API"
+                    }
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "example": 8
+                        },
+                        "description": "**Required.** Holiday ID."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Holiday details retrieved successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamHolidaySingleResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid or missing id.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Valid holiday id is required.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Unauthenticated. Valid Bearer token required.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "You do not have access to this holiday.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Holiday not found.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Holiday not found.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Method not allowed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Method not allowed. Use GET.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/team/holidays/store": {
+            "post": {
+                "tags": [
+                    "Holidays"
+                ],
+                "summary": "Create Holiday (HR / Admin Only)",
+                "description": "Creates a holiday (HR / Admin only). Supports `applies_to`: `\"all\"`, `\"department\"` (requires `department_id`), or `\"employee\"` (requires `employee_id` or `employee_ids[]` array). For bulk `employee_ids`, returns `data: { created_count, items }`.",
+                "operationId": "post_team_holidays_store",
+                "servers": [
+                    {
+                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
+                        "description": "TPHL Team Staging API"
+                    }
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "description": "**Required:** `title`, `start_date` (`department_id` if `applies_to=department`; `employee_id` or `employee_ids` if `applies_to=employee`) | **Optional:** `end_date`, `applies_to`",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TeamHolidayStoreRequest"
+                            },
+                            "example": {
+                                "title": "Victory Day",
+                                "start_date": "2026-12-16",
+                                "end_date": "2026-12-16",
+                                "applies_to": "all"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Holiday created successfully. Returns single holiday item, or `{ created_count, items }` for bulk `employee_ids`.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamHolidaySingleResponse"
+                                },
+                                "examples": {
+                                    "single": {
+                                        "summary": "Single holiday created",
+                                        "value": {
+                                            "success": true,
+                                            "message": "Holiday created successfully.",
+                                            "data": {
+                                                "id": 8,
+                                                "title": "Victory Day",
+                                                "start_date": "2026-12-16",
+                                                "end_date": "2026-12-16",
+                                                "days_count": 1,
+                                                "day_name": "Wednesday",
+                                                "applies_to": "all",
+                                                "department": null,
+                                                "employee": null,
+                                                "is_today": false,
+                                                "is_upcoming": true,
+                                                "is_past": false,
+                                                "created_at": "2026-12-30 17:00:00",
+                                                "updated_at": "2026-12-30 17:00:00"
+                                            }
+                                        }
+                                    },
+                                    "bulkEmployees": {
+                                        "summary": "Bulk employee_ids created",
+                                        "value": {
+                                            "success": true,
+                                            "message": "Holiday created successfully.",
+                                            "data": {
+                                                "created_count": 2,
+                                                "items": []
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Invalid date or missing required fields.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Unauthenticated. Valid Bearer token required.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden (HR / Admin only).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Only HR or Admin can create holidays.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Method not allowed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Method not allowed. Use POST.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Validation failed.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Failed to create holiday.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/team/holidays/update": {
+            "patch": {
+                "tags": [
+                    "Holidays"
+                ],
+                "summary": "Update Holiday (HR / Admin Only)",
+                "description": "Updates an existing holiday (HR / Admin only). Partial update is supported (`id` is required; all other fields are optional). Also accepts `POST` and `PUT`.",
+                "operationId": "patch_team_holidays_update",
+                "servers": [
+                    {
+                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
+                        "description": "TPHL Team Staging API"
+                    }
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "description": "**Required:** `id` | **Optional:** `title`, `start_date`, `end_date`, `applies_to`, `department_id`, `employee_id`",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TeamHolidayUpdateRequest"
+                            },
+                            "example": {
+                                "id": 8,
+                                "title": "Victory Day",
+                                "start_date": "2026-12-16",
+                                "end_date": "2026-12-16",
+                                "applies_to": "all"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Holiday updated successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamHolidaySingleResponse"
+                                },
+                                "example": {
+                                    "success": true,
+                                    "message": "Holiday updated successfully.",
+                                    "data": {
+                                        "id": 8,
+                                        "title": "Victory Day",
+                                        "start_date": "2026-12-16",
+                                        "end_date": "2026-12-16",
+                                        "days_count": 1,
+                                        "day_name": "Wednesday",
+                                        "applies_to": "all",
+                                        "department": null,
+                                        "employee": null,
+                                        "is_today": false,
+                                        "is_upcoming": false,
+                                        "is_past": true,
+                                        "created_at": "2026-12-30 17:00:00",
+                                        "updated_at": "2026-12-30 17:25:00"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Valid holiday id is required.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Unauthenticated. Valid Bearer token required.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden (HR / Admin only).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Only HR or Admin can update holidays.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Holiday not found.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Holiday not found.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Method not allowed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Method not allowed. Use POST, PUT, or PATCH.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Validation failed.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Failed to update holiday.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/team/holidays/delete": {
+            "post": {
+                "tags": [
+                    "Holidays"
+                ],
+                "summary": "Delete Holiday (HR / Admin Only)",
+                "description": "Deletes a holiday by `id` (HR / Admin only). Also accepts `DELETE`.",
+                "operationId": "post_team_holidays_delete",
+                "servers": [
+                    {
+                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
+                        "description": "TPHL Team Staging API"
+                    }
+                ],
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "description": "**Required:** `id`",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TeamHolidayDeleteRequest"
+                            },
+                            "example": {
+                                "id": 8
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Holiday deleted successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamHolidayDeleteResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid or missing id.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Valid holiday id is required.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Unauthenticated. Valid Bearer token required.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden (HR / Admin only).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Only HR or Admin can delete holidays.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Holiday not found.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Holiday not found.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Method not allowed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Method not allowed. Use POST or DELETE.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Failed to delete holiday.",
+                                    "data": null
                                 }
                             }
                         }

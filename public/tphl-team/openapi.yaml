@@ -7,11 +7,11 @@
     },
     "servers": [
         {
-            "url": "https://staging.thepremiumhomesltd.com",
+            "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP",
             "description": "Staging Server"
         },
         {
-            "url": "https://thepremiumhomesltd.com",
+            "url": "https://thepremiumhomesltd.com/TPHL-ERP",
             "description": "Production Server"
         }
     ],
@@ -75,6 +75,10 @@
         {
             "name": "Holidays",
             "description": "TPHL Team holiday calendar endpoints: list and inspect holidays (all employees) and create/update/delete holidays (HR / Admin only)."
+        },
+        {
+            "name": "Payslips",
+            "description": "TPHL Team employee payslip endpoints: monthly overview, full earnings/deductions breakdown, available months dropdown, and official PDF view/download."
         }
     ],
     "components": {
@@ -9983,11 +9987,940 @@
                         }
                     }
                 }
+            },
+            "TeamPayslipMonthOption": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 8044
+                    },
+                    "month": {
+                        "type": "string",
+                        "example": "2026-11"
+                    },
+                    "label": {
+                        "type": "string",
+                        "example": "Nov 2026"
+                    },
+                    "full_label": {
+                        "type": "string",
+                        "example": "November 2026"
+                    },
+                    "net_pay": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 0
+                    },
+                    "total_earnings": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 0
+                    },
+                    "total_deductions": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 0
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "paid",
+                            "approved"
+                        ],
+                        "example": "paid"
+                    },
+                    "payment_status": {
+                        "type": "string",
+                        "enum": [
+                            "paid",
+                            "unpaid"
+                        ],
+                        "example": "paid"
+                    }
+                }
+            },
+            "TeamPayslipDetail": {
+                "type": "object",
+                "nullable": true,
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 8044
+                    },
+                    "month": {
+                        "type": "string",
+                        "example": "2026-11"
+                    },
+                    "month_label": {
+                        "type": "string",
+                        "example": "Nov 2026"
+                    },
+                    "month_full_label": {
+                        "type": "string",
+                        "example": "November 2026"
+                    },
+                    "currency": {
+                        "type": "string",
+                        "example": "BDT"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "paid",
+                            "approved"
+                        ],
+                        "example": "paid"
+                    },
+                    "payment_status": {
+                        "type": "string",
+                        "enum": [
+                            "paid",
+                            "unpaid"
+                        ],
+                        "example": "paid"
+                    },
+                    "payment_method": {
+                        "type": "string",
+                        "enum": [
+                            "bank",
+                            "cash",
+                            "both"
+                        ],
+                        "example": "bank"
+                    },
+                    "salary_hold": {
+                        "type": "boolean",
+                        "example": false
+                    },
+                    "employee": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "example": 0
+                            },
+                            "code": {
+                                "type": "string",
+                                "example": "string"
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "string"
+                            },
+                            "department": {
+                                "type": "string",
+                                "example": "string"
+                            },
+                            "designation": {
+                                "type": "string",
+                                "example": "string"
+                            }
+                        }
+                    },
+                    "summary": {
+                        "type": "object",
+                        "properties": {
+                            "net_pay": {
+                                "type": "number",
+                                "format": "float",
+                                "example": 0
+                            },
+                            "total_earnings": {
+                                "type": "number",
+                                "format": "float",
+                                "example": 0
+                            },
+                            "total_deductions": {
+                                "type": "number",
+                                "format": "float",
+                                "example": 0
+                            },
+                            "gross_salary": {
+                                "type": "number",
+                                "format": "float",
+                                "example": 0
+                            },
+                            "basic_salary": {
+                                "type": "number",
+                                "format": "float",
+                                "example": 0
+                            },
+                            "bank_amount": {
+                                "type": "number",
+                                "format": "float",
+                                "example": 0
+                            },
+                            "cash_amount": {
+                                "type": "number",
+                                "format": "float",
+                                "example": 0
+                            }
+                        }
+                    },
+                    "earnings": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "key": {
+                                    "type": "string",
+                                    "example": "basic_salary"
+                                },
+                                "label": {
+                                    "type": "string",
+                                    "example": "Basic Salary"
+                                },
+                                "category": {
+                                    "type": "string",
+                                    "enum": [
+                                        "core",
+                                        "additional"
+                                    ],
+                                    "example": "core"
+                                },
+                                "amount": {
+                                    "type": "number",
+                                    "format": "float",
+                                    "example": 0
+                                }
+                            }
+                        }
+                    },
+                    "deductions": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "key": {
+                                    "type": "string",
+                                    "example": "tax_deduction"
+                                },
+                                "label": {
+                                    "type": "string",
+                                    "example": "Tax Deduction"
+                                },
+                                "amount": {
+                                    "type": "number",
+                                    "format": "float",
+                                    "example": 0
+                                }
+                            }
+                        }
+                    },
+                    "attendance": {
+                        "type": "object",
+                        "properties": {
+                            "effective_days": {
+                                "type": "number",
+                                "format": "float",
+                                "example": 0
+                            },
+                            "cycle_days": {
+                                "type": "integer",
+                                "example": 30
+                            },
+                            "late_unpaid_absent_days": {
+                                "type": "number",
+                                "format": "float",
+                                "example": 0
+                            },
+                            "meal_count": {
+                                "type": "integer",
+                                "example": 0
+                            },
+                            "remarks": {
+                                "type": "string",
+                                "example": "string"
+                            }
+                        }
+                    },
+                    "pdf_url": {
+                        "type": "string",
+                        "example": "/api/team/payslips/pdf?id=8044"
+                    },
+                    "pdf_filename": {
+                        "type": "string",
+                        "example": "Payslip_CODE_2026_11.pdf"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "example": "2026-12-01 10:00:00"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "example": "2026-12-01 10:00:00"
+                    }
+                }
+            },
+            "TeamPayslipResponse": {
+                "type": "object",
+                "required": [
+                    "success",
+                    "message",
+                    "data"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Payslip retrieved successfully."
+                    },
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "available_months": {
+                                "type": "array",
+                                "items": {
+                                    "$ref": "#/components/schemas/TeamPayslipMonthOption"
+                                }
+                            },
+                            "payslip": {
+                                "$ref": "#/components/schemas/TeamPayslipDetail"
+                            }
+                        }
+                    }
+                }
+            },
+            "TeamProfileData": {
+                "type": "object",
+                "properties": {
+                    "user": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "example": 0
+                            },
+                            "username": {
+                                "type": "string",
+                                "example": "string"
+                            },
+                            "email": {
+                                "type": "string",
+                                "format": "email",
+                                "example": "user@example.com"
+                            },
+                            "role": {
+                                "type": "object",
+                                "properties": {
+                                    "primary": {
+                                        "type": "object",
+                                        "properties": {
+                                            "id": {
+                                                "type": "integer",
+                                                "nullable": true,
+                                                "example": 0
+                                            },
+                                            "name": {
+                                                "type": "string",
+                                                "nullable": true,
+                                                "example": "string"
+                                            }
+                                        }
+                                    },
+                                    "secondary": {
+                                        "type": "object",
+                                        "properties": {
+                                            "id": {
+                                                "type": "integer",
+                                                "nullable": true,
+                                                "example": null
+                                            },
+                                            "name": {
+                                                "type": "string",
+                                                "nullable": true,
+                                                "example": null
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "personal": {
+                        "type": "object",
+                        "properties": {
+                            "employee_db_id": {
+                                "type": "integer",
+                                "nullable": true,
+                                "example": 0
+                            },
+                            "employee_code": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "string"
+                            },
+                            "full_name": {
+                                "type": "string",
+                                "example": "string"
+                            },
+                            "father_name": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "string"
+                            },
+                            "phone": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "string"
+                            },
+                            "emergency_contact": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "string"
+                            },
+                            "dob": {
+                                "type": "string",
+                                "format": "date",
+                                "nullable": true,
+                                "example": "1995-01-01"
+                            },
+                            "nid": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "string"
+                            },
+                            "pass_num": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "string"
+                            },
+                            "qualification": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "string"
+                            },
+                            "experience": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "string"
+                            },
+                            "address": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "string"
+                            },
+                            "social_media1": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "string"
+                            },
+                            "responsibilities": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "string"
+                            },
+                            "photo": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "string"
+                            },
+                            "photo_url": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "string"
+                            }
+                        }
+                    },
+                    "employment": {
+                        "type": "object",
+                        "properties": {
+                            "department": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": "integer",
+                                        "nullable": true,
+                                        "example": 0
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "example": "string"
+                                    }
+                                }
+                            },
+                            "designation": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": "integer",
+                                        "nullable": true,
+                                        "example": 0
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "example": "string"
+                                    }
+                                }
+                            },
+                            "office_branch": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": "integer",
+                                        "nullable": true,
+                                        "example": 0
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "example": "string"
+                                    }
+                                }
+                            },
+                            "workplace": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "string"
+                            },
+                            "shift": {
+                                "type": "object",
+                                "nullable": true,
+                                "properties": {
+                                    "id": {
+                                        "type": "integer",
+                                        "nullable": true,
+                                        "example": 0
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "example": "string"
+                                    },
+                                    "start_time": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "example": "09:30:00"
+                                    },
+                                    "end_time": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "example": "18:30:00"
+                                    }
+                                }
+                            },
+                            "employee_type": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "string"
+                            },
+                            "employee_status": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "active"
+                            },
+                            "joining_date": {
+                                "type": "string",
+                                "format": "date",
+                                "nullable": true,
+                                "example": "2024-01-01"
+                            },
+                            "years_of_service": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "string"
+                            },
+                            "is_dept_head": {
+                                "type": "boolean",
+                                "example": false
+                            },
+                            "team": {
+                                "type": "object",
+                                "nullable": true,
+                                "properties": {
+                                    "id": {
+                                        "type": "integer",
+                                        "nullable": true,
+                                        "example": 0
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "example": "string"
+                                    },
+                                    "is_team_leader": {
+                                        "type": "boolean",
+                                        "example": false
+                                    },
+                                    "is_sales_co_leader": {
+                                        "type": "boolean",
+                                        "example": false
+                                    }
+                                }
+                            },
+                            "reporting_to": {
+                                "type": "object",
+                                "nullable": true,
+                                "properties": {
+                                    "user_id": {
+                                        "type": "integer",
+                                        "nullable": true,
+                                        "example": 0
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "example": "string"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "bank": {
+                        "type": "object",
+                        "properties": {
+                            "bank_name": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "string"
+                            },
+                            "branch_name": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "string"
+                            },
+                            "account_holder_name": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "string"
+                            },
+                            "account_number": {
+                                "type": "string",
+                                "nullable": true,
+                                "example": "string"
+                            }
+                        }
+                    },
+                    "completion": {
+                        "type": "object",
+                        "properties": {
+                            "percentage": {
+                                "type": "integer",
+                                "example": 0
+                            },
+                            "filled_count": {
+                                "type": "integer",
+                                "example": 0
+                            },
+                            "total_count": {
+                                "type": "integer",
+                                "example": 11
+                            },
+                            "missing_fields": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "key": {
+                                            "type": "string",
+                                            "example": "string"
+                                        },
+                                        "label": {
+                                            "type": "string",
+                                            "example": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "office_branches": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "integer",
+                                    "example": 0
+                                },
+                                "name": {
+                                    "type": "string",
+                                    "example": "string"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "TeamProfileResponse": {
+                "type": "object",
+                "required": [
+                    "success",
+                    "message",
+                    "data"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Profile retrieved successfully."
+                    },
+                    "data": {
+                        "$ref": "#/components/schemas/TeamProfileData"
+                    }
+                }
+            },
+            "TeamProfileUpdateRequest": {
+                "type": "object",
+                "properties": {
+                    "father_name": {
+                        "type": "string",
+                        "description": "**Optional.** Father's name."
+                    },
+                    "phone": {
+                        "type": "string",
+                        "example": "01700000000",
+                        "description": "**Optional.** Primary phone number."
+                    },
+                    "emergency_contact": {
+                        "type": "string",
+                        "example": "01800000000",
+                        "description": "**Optional.** Emergency contact phone number."
+                    },
+                    "dob": {
+                        "type": "string",
+                        "format": "date",
+                        "description": "**Optional.** Date of birth (`YYYY-MM-DD`)."
+                    },
+                    "qualification": {
+                        "type": "string",
+                        "example": "string",
+                        "description": "**Optional.** Educational qualification."
+                    },
+                    "address": {
+                        "type": "string",
+                        "example": "string",
+                        "description": "**Optional.** Present address."
+                    },
+                    "social_media1": {
+                        "type": "string",
+                        "description": "**Optional.** Social media profile link."
+                    },
+                    "nid": {
+                        "type": "string",
+                        "description": "**Optional.** National ID (NID) number."
+                    },
+                    "experience": {
+                        "type": "string",
+                        "description": "**Optional.** Work experience summary."
+                    },
+                    "responsibilities": {
+                        "type": "string",
+                        "description": "**Optional.** Role responsibilities."
+                    },
+                    "office_branch_id": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "example": 1,
+                        "description": "**Optional.** Office branch ID (choose from `office_branches` in `GET /team/profile`)."
+                    }
+                }
+            },
+            "TeamProfileUpdateResponse": {
+                "type": "object",
+                "required": [
+                    "success",
+                    "message",
+                    "data"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Profile information updated successfully!"
+                    },
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "updated_fields": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                },
+                                "example": [
+                                    "phone",
+                                    "emergency_contact",
+                                    "address",
+                                    "qualification",
+                                    "office_branch_id"
+                                ]
+                            },
+                            "profile": {
+                                "$ref": "#/components/schemas/TeamProfileData"
+                            }
+                        }
+                    }
+                }
+            },
+            "TeamProfilePhotoRequest": {
+                "type": "object",
+                "required": [
+                    "photo"
+                ],
+                "properties": {
+                    "photo": {
+                        "type": "string",
+                        "format": "binary",
+                        "description": "**Required.** Profile photo file (`JPG`, `JPEG`, `PNG`, `WEBP`, `GIF`; max 5 MB; resized to `300x300`)."
+                    }
+                }
+            },
+            "TeamProfilePhotoResponse": {
+                "type": "object",
+                "required": [
+                    "success",
+                    "message",
+                    "data"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Profile photo updated successfully!"
+                    },
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "photo": {
+                                "type": "string",
+                                "example": "string"
+                            },
+                            "photo_url": {
+                                "type": "string",
+                                "example": "string"
+                            }
+                        }
+                    }
+                }
+            },
+            "TeamProfilePasswordRequest": {
+                "type": "object",
+                "required": [
+                    "current_password",
+                    "new_password",
+                    "confirm_password"
+                ],
+                "properties": {
+                    "current_password": {
+                        "type": "string",
+                        "format": "password",
+                        "example": "old_password",
+                        "description": "**Required.** Current ERP login password for verification."
+                    },
+                    "new_password": {
+                        "type": "string",
+                        "format": "password",
+                        "minLength": 6,
+                        "example": "new_password",
+                        "description": "**Required.** New password (minimum 6 characters)."
+                    },
+                    "confirm_password": {
+                        "type": "string",
+                        "format": "password",
+                        "minLength": 6,
+                        "example": "new_password",
+                        "description": "**Required.** Must match `new_password`."
+                    }
+                }
+            },
+            "TeamProfilePasswordResponse": {
+                "type": "object",
+                "required": [
+                    "success",
+                    "message",
+                    "data"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Your ERP login password has been updated successfully!"
+                    },
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "password_updated": {
+                                "type": "boolean",
+                                "example": true
+                            }
+                        }
+                    }
+                }
+            },
+            "TeamLogoutRequest": {
+                "type": "object",
+                "properties": {
+                    "session_id": {
+                        "type": "string",
+                        "example": "qhu260aves9a59b87llahusng5",
+                        "description": "**Optional.** Session ID returned from `POST /team/login`. Defaults to the JWT `sid` claim or active PHP session ID."
+                    },
+                    "activity_log_id": {
+                        "type": "integer",
+                        "nullable": true,
+                        "example": 10001,
+                        "description": "**Optional.** Activity log ID returned from `POST /team/login` to close the matching login log."
+                    }
+                }
+            },
+            "TeamLogoutResponse": {
+                "type": "object",
+                "required": [
+                    "success",
+                    "message",
+                    "data"
+                ],
+                "properties": {
+                    "success": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Logout successful"
+                    },
+                    "data": {
+                        "type": "object",
+                        "properties": {
+                            "user_id": {
+                                "type": "integer",
+                                "example": 515
+                            },
+                            "logged_out_at": {
+                                "type": "string",
+                                "example": "2027-01-02 13:10:00"
+                            },
+                            "activity_log_id": {
+                                "type": "integer",
+                                "nullable": true,
+                                "example": 10001
+                            }
+                        }
+                    }
+                }
             }
         }
     },
     "paths": {
-        "/team/login": {
+        "/api/team/login": {
             "post": {
                 "tags": [
                     "TPHL Teams"
@@ -10139,88 +11072,79 @@
                             }
                         }
                     }
-                },
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ]
+                }
             }
         },
-        "/logout": {
-            "get": {
+        "/api/team/logout": {
+            "post": {
                 "tags": [
                     "TPHL Teams"
                 ],
                 "summary": "TPHL Team Logout",
-                "description": "Logs out the current TPHL-ERP session. Updates user_activity_logs.last_active_time and users.last_logout, clears the erp_auth_token cookie, destroys the PHP session, and redirects (302) to /TPHL-ERP/admin-login. Note: browsers restrict manually setting the Cookie header in Swagger UI Try it out; use curl or an authenticated browser session to test.",
-                "operationId": "get_team_logout",
+                "description": "Logs out the authenticated TPHL team member via `POST`. Updates `user_activity_logs.last_active_time` and `users.last_logout`, clears the `erp_auth_token` cookie, destroys any active PHP session, and returns JSON.",
+                "operationId": "post_team_logout",
                 "security": [
                     {
-                        "phpSessionCookie": [],
                         "bearerAuth": []
                     }
                 ],
-                "parameters": [
-                    {
-                        "name": "PHPSESSID",
-                        "in": "cookie",
-                        "required": false,
-                        "schema": {
-                            "type": "string"
-                        },
-                        "example": "<YOUR_PHPSESSID>",
-                        "description": "**Optional.** PHP session ID cookie."
-                    },
-                    {
-                        "name": "erp_auth_token",
-                        "in": "cookie",
-                        "required": false,
-                        "schema": {
-                            "type": "string"
-                        },
-                        "example": "<YOUR_ERP_AUTH_TOKEN>",
-                        "description": "**Optional.** ERP JWT authentication cookie."
-                    }
-                ],
-                "responses": {
-                    "302": {
-                        "description": "Logged out successfully; session destroyed, erp_auth_token cookie cleared, and redirected to /TPHL-ERP/admin-login.",
-                        "headers": {
-                            "Location": {
-                                "description": "Redirect target after logout.",
-                                "schema": {
-                                    "type": "string",
-                                    "example": "/TPHL-ERP/admin-login"
-                                }
+                "requestBody": {
+                    "required": false,
+                    "description": "**Optional:** `session_id`, `activity_log_id`",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TeamLogoutRequest"
                             },
-                            "Set-Cookie": {
-                                "description": "Clears the erp_auth_token cookie.",
+                            "example": {}
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Logout successful.",
+                        "content": {
+                            "application/json": {
                                 "schema": {
-                                    "type": "string"
+                                    "$ref": "#/components/schemas/TeamLogoutResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Unauthenticated. Valid Bearer token required.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Method not allowed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Method not allowed. Use POST.",
+                                    "data": null
                                 }
                             }
                         }
                     }
-                },
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api/team",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api/team",
-                        "description": "Production Server"
-                    }
-                ]
+                }
             }
         },
-        "/team/forgot-password/send-otp": {
+        "/api/team/forgot-password/send-otp": {
             "post": {
                 "tags": [
                     "TPHL Teams"
@@ -10228,16 +11152,6 @@
                 "summary": "Send Forgot Password OTP",
                 "description": "Step 1 of 3: Validates the email exists in TPHL-ERP, generates a 6-digit OTP valid for 1 minute (60s), and sends it via email.",
                 "operationId": "post_team_forgot_password_send_otp",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -10338,7 +11252,7 @@
                 }
             }
         },
-        "/team/forgot-password/verify-otp": {
+        "/api/team/forgot-password/verify-otp": {
             "post": {
                 "tags": [
                     "TPHL Teams"
@@ -10346,16 +11260,6 @@
                 "summary": "Verify Forgot Password OTP",
                 "description": "Step 2 of 3: Verifies the 6-digit OTP before expiry (1 minute, max 5 attempts) and returns a one-time 64-character hex reset_token valid for 10 minutes (600s).",
                 "operationId": "post_team_forgot_password_verify_otp",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -10441,7 +11345,7 @@
                 }
             }
         },
-        "/team/forgot-password/reset-password": {
+        "/api/team/forgot-password/reset-password": {
             "post": {
                 "tags": [
                     "TPHL Teams"
@@ -10449,16 +11353,6 @@
                 "summary": "Reset Password with Verified Token",
                 "description": "Step 3 of 3: Updates the user password using the verified 64-character hex reset_token from verify-otp, destroys the OTP record, and clears login rate-limit lockouts.",
                 "operationId": "post_team_forgot_password_reset_password",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -10534,7 +11428,7 @@
                 }
             }
         },
-        "/team/attendance": {
+        "/api/team/attendance": {
             "get": {
                 "tags": [
                     "Attendance"
@@ -10542,16 +11436,6 @@
                 "summary": "Get Employee Attendance",
                 "description": "Fetches individual employee info, date-range filtered attendance overview (present, late, absent, leave, half-day, offday, holiday totals), and daily attendance records. Defaults to the current month when from_date/to_date are omitted. Only HR/Admin/Management roles may pass employee_id to view another employee's attendance.",
                 "operationId": "get_team_attendance",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -10679,7 +11563,7 @@
                 }
             }
         },
-        "/team/meals": {
+        "/api/team/meals": {
             "get": {
                 "tags": [
                     "Meals"
@@ -10687,16 +11571,6 @@
                 "summary": "Get Employee Meal Info",
                 "description": "Fetches employee meal info, today's lunch status/cutoff, overview totals, and per-date meal consumption flags for the specified date range (max 366 days). Defaults to the current month if from_date/to_date are omitted. Only HR/Admin/Management roles may pass employee_id to view another employee's meal info.",
                 "operationId": "get_team_meals",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -10824,7 +11698,7 @@
                 }
             }
         },
-        "/team/meals/toggle": {
+        "/api/team/meals/toggle": {
             "post": {
                 "tags": [
                     "Meals"
@@ -10832,16 +11706,6 @@
                 "summary": "Toggle Today's Meal ON/OFF",
                 "description": "Turns the authenticated employee's meal ON (is_consumed: 1) or OFF (is_consumed: 0) for TODAY ONLY before the cutoff time (11:00 AM Asia/Dhaka). Omit is_consumed to auto-toggle the current state.",
                 "operationId": "post_team_meals_toggle",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -10969,7 +11833,7 @@
                 }
             }
         },
-        "/team/attendance/today": {
+        "/api/team/attendance/today": {
             "get": {
                 "tags": [
                     "Attendance"
@@ -10977,16 +11841,6 @@
                 "summary": "Get Today's Live Attendance Snapshot",
                 "description": "Returns a single-day live attendance snapshot for the requested timestamp (or current Asia/Dhaka time), including check-in/out status and elapsed working duration. Only HR/Admin/Management roles may pass employee_id to view another employee's attendance.",
                 "operationId": "get_team_attendance_today",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -11111,7 +11965,7 @@
                 }
             }
         },
-        "/team/attendance/team": {
+        "/api/team/attendance/team": {
             "get": {
                 "tags": [
                     "Attendance"
@@ -11119,16 +11973,6 @@
                 "summary": "Get Team Attendance (Team Head / Supervisor)",
                 "description": "Fetches team-wide attendance for a Team Head, Lead, or Supervisor — including team_head info, overview totals, and per-teammate summary, latest_attendance, and daily records. Defaults to today when date filters are omitted.",
                 "operationId": "get_team_attendance_team",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -11295,7 +12139,7 @@
                 }
             }
         },
-        "/team/attendance/punch": {
+        "/api/team/attendance/punch": {
             "post": {
                 "tags": [
                     "Attendance"
@@ -11303,16 +12147,6 @@
                 "summary": "Attendance Punch (Check-In / Check-Out)",
                 "description": "Records today's Check-In (1st punch) or Check-Out (2nd punch) with GPS coordinates and a selfie image upload. Maximum 2 punches per day; a 3rd+ punch returns `409 Conflict`. Uses `multipart/form-data` by default (file upload `image`); also supports `application/json` (base64 `image`).",
                 "operationId": "post_team_attendance_punch",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -11525,7 +12359,7 @@
                 }
             }
         },
-        "/team/leaves/apply": {
+        "/api/team/leaves/apply": {
             "post": {
                 "tags": [
                     "Leave"
@@ -11533,16 +12367,6 @@
                 "summary": "Apply for Leave",
                 "description": "Submits a leave application via `multipart/form-data` with strict balance validation, working-day calculation (excludes weekly off-days), overlap guard, 2-tier approval routing (Supervisor -> HR), and optional PDF attachment upload (max 10 MB).\n\n- **Rejects non-`multipart/form-data` requests with `415 Unsupported Media Type`.**\n- **Half-day leave:** pass `day_type=half_day`, `half_day_period=first_half` or `second_half`, and a single date (`start_date == end_date`).",
                 "operationId": "post_team_leaves_apply",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -11678,7 +12502,7 @@
                 }
             }
         },
-        "/team/leaves/overview": {
+        "/api/team/leaves/overview": {
             "get": {
                 "tags": [
                     "Leave"
@@ -11686,16 +12510,6 @@
                 "summary": "Get Leave Overview",
                 "description": "Returns `casual_leave` (`max_days`, `remaining_days`, `used_days`, `pending_days`), `summary` (totals & counts by status), and `leave_types[]` (every active leave type's `max_days`, `remaining_days`, `used_days`, `pending_days`, and request counts).",
                 "operationId": "get_team_leaves_overview",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -11786,7 +12600,7 @@
                 }
             }
         },
-        "/team/leaves": {
+        "/api/team/leaves": {
             "get": {
                 "tags": [
                     "Leave"
@@ -11794,16 +12608,6 @@
                 "summary": "Get Leave Request History",
                 "description": "Fetches leave request history filtered by optional date range, status, and leave type — including attachment metadata and 2-tier approval timeline.",
                 "operationId": "get_team_leaves_history",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -11975,7 +12779,7 @@
                 }
             }
         },
-        "/team/attendance/image": {
+        "/api/team/attendance/image": {
             "get": {
                 "tags": [
                     "Attendance"
@@ -11983,16 +12787,6 @@
                 "summary": "View Punch Image",
                 "description": "Returns the raw selfie image saved with a punch. Use the `image` URL from an attendance or punch response. Send the Bearer token, so a plain `<img src>` tag will not work.\n\nAllowed for the employee who punched, their reporting manager, and HR/Admin/Management. Anyone else gets `404`.",
                 "operationId": "get_team_attendance_image",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -12061,7 +12855,7 @@
                 }
             }
         },
-        "/team/leaves/attachment": {
+        "/api/team/leaves/attachment": {
             "get": {
                 "tags": [
                     "Leave"
@@ -12069,16 +12863,6 @@
                 "summary": "View Leave PDF Attachment",
                 "description": "Returns the PDF attached to a leave application.\n\nAllowed for the applicant, their reporting manager, and HR/Admin/Management. Anyone else gets `404`.",
                 "operationId": "get_team_leaves_attachment",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -12141,7 +12925,7 @@
                 }
             }
         },
-        "/team/tasks": {
+        "/api/team/tasks": {
             "get": {
                 "tags": [
                     "Task"
@@ -12149,16 +12933,6 @@
                 "summary": "List My Tasks",
                 "description": "Lists tasks assigned to the authenticated user, with summary counts and pagination. Open tasks come first, ordered by deadline.",
                 "operationId": "get_team_tasks",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -12262,7 +13036,7 @@
                 }
             }
         },
-        "/team/tasks/show": {
+        "/api/team/tasks/show": {
             "get": {
                 "tags": [
                     "Task"
@@ -12270,16 +13044,6 @@
                 "summary": "Get Task Details",
                 "description": "Returns one task with sub-tasks and comments. Allowed for the assignee, the assigner, and Admin/Management roles.",
                 "operationId": "get_team_tasks_show",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -12386,7 +13150,7 @@
                 }
             }
         },
-        "/team/tasks/store": {
+        "/api/team/tasks/store": {
             "post": {
                 "tags": [
                     "Task"
@@ -12394,16 +13158,6 @@
                 "summary": "Create Task",
                 "description": "Creates a task for yourself or another user. Assigning to someone else also sends them a notification. On staging this creates a real record.",
                 "operationId": "post_team_tasks_store",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -12515,7 +13269,7 @@
                 }
             }
         },
-        "/team/attendance/manual": {
+        "/api/team/attendance/manual": {
             "post": {
                 "tags": [
                     "Attendance"
@@ -12523,16 +13277,6 @@
                 "summary": "Submit Missed / Manual Punch Request",
                 "description": "Submits a missed/manual check-in or check-out request via `multipart/form-data` with a 2-stage Supervisor -> HR approval workflow and optional proof image upload (JPG/PNG/WEBP/GIF, max 10 MB).\n\n- **Rejects non-`multipart/form-data` requests with `415 Unsupported Media Type`.**\n- **Rejects duplicate pending requests** for the same `date` + `punch_type` with `409 Conflict`.\n- Uploaded proof images are served via `GET /team/attendance/image?file=<filename>`.",
                 "operationId": "post_team_attendance_manual",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -12717,7 +13461,7 @@
                 }
             }
         },
-        "/team/tasks/projects": {
+        "/api/team/tasks/projects": {
             "get": {
                 "tags": [
                     "Task"
@@ -12725,16 +13469,6 @@
                 "summary": "List Task Projects",
                 "description": "Lists your own projects and all team projects, for the project picker on Create Task. Team projects come first, then by name. Inbox projects are excluded.\n\nSend the chosen `id` as `todo_project_id` to `POST /team/tasks/store`.",
                 "operationId": "get_team_tasks_projects",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -12784,7 +13518,7 @@
                 }
             }
         },
-        "/team/tasks/update": {
+        "/api/team/tasks/update": {
             "patch": {
                 "tags": [
                     "Task"
@@ -12792,16 +13526,6 @@
                 "summary": "Update Task",
                 "description": "Updates a task and adds comments. Send a JSON body.\n\n**Who can change what**\n- Task details (`title`, `description`, `priority`, deadline, `assigned_to`, project, adding, removing or renaming sub-tasks): the person who assigned the task, and Admin/Management roles.\n- Progress (`status`, `progress`, ticking sub-tasks): the assignee and collaborators.\n- Comments (`comments`, `comment`): anyone who can view the task, including on completed tasks.\n- A request that changes both details and progress needs both rights. Unchanged values do not count.\n\n**Completing** (`status: completed` or `progress: 100`)\n- All sub-tasks must be completed first.\n- If the task has reviewers or an approver, it goes to review or approval: the response shows `status: in_progress` with progress 85 or 90.\n- Completed tasks cannot be edited. While in review or approval, progress fields are locked.\n\nChanges and comments notify the people involved. On staging this changes real records.",
                 "operationId": "patch_team_tasks_update",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -13179,7 +13903,7 @@
                 }
             }
         },
-        "/team/leads": {
+        "/api/team/leads": {
             "get": {
                 "tags": [
                     "Lead"
@@ -13187,16 +13911,6 @@
                 "summary": "List Leads or Get One Lead",
                 "description": "Returns a filtered, paginated lead list, using the same query as the web ERP. Pass `id` to get a single lead; other filters are then ignored.\n\n**Who sees what** (`data.scope`)\n- `all`: management and head of sales.\n- `managed`: cluster head, for the teams they manage.\n- `team`: team leader or co-leader, for their team.\n- `own`: everyone else, only leads assigned to them.\n\nA lead outside your scope returns `404`.",
                 "operationId": "get_team_leads",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -13543,7 +14257,7 @@
                 }
             }
         },
-        "/team/leads/options": {
+        "/api/team/leads/options": {
             "get": {
                 "tags": [
                     "Lead"
@@ -13551,16 +14265,6 @@
                 "summary": "Lead Filter and Form Options",
                 "description": "Returns the dropdown data for lead filters and forms.\n\n- `teams` and `sales_executives` are limited by your `scope`: `own` gets only yourself and your team.\n- `cluster_heads` is empty unless the scope is `all`.\n- The values under `filters` can be sent as query parameters to `GET /team/leads`.",
                 "operationId": "get_team_leads_options",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -13610,7 +14314,7 @@
                 }
             }
         },
-        "/team/leads/history": {
+        "/api/team/leads/history": {
             "get": {
                 "tags": [
                     "Lead"
@@ -13618,16 +14322,6 @@
                 "summary": "Lead History Timeline",
                 "description": "Returns a short summary of one lead and its timeline: creation, distribution, assignments, follow-ups, bookings and delete requests.\n\nUses the same visibility rules as `GET /team/leads`. A lead outside your scope returns `404`.",
                 "operationId": "get_team_leads_history",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -13719,7 +14413,7 @@
                 }
             }
         },
-        "/team/leads/check-duplicate": {
+        "/api/team/leads/check-duplicate": {
             "post": {
                 "tags": [
                     "Lead"
@@ -13727,16 +14421,6 @@
                 "summary": "Check Duplicate Lead",
                 "description": "Checks whether a lead with the same phone or email already exists. Phone is matched against the primary, secondary and alternate numbers.\n\nFor a match outside your scope, `can_view` is `false` and `lead_id`, `full_name`, `phone`, `email` and `last_lead_action` are `null`. `owner_name` and `team_name` are still shown.",
                 "operationId": "post_team_leads_check_duplicate",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -13896,7 +14580,7 @@
                 }
             }
         },
-        "/team/leads/create": {
+        "/api/team/leads/create": {
             "post": {
                 "tags": [
                     "Lead"
@@ -13904,16 +14588,6 @@
                 "summary": "Create a New Lead",
                 "description": "Creates a new CRM lead for the authenticated TPHL team user. Dropdown IDs and enum values (`project_id`, `source_type_id`, `lead_type`, `assigned_id`, `team_id`, `project_category_id`, `pref_location_id`, `communication_type`, `lead_quality`) come from `GET /team/leads/options`.",
                 "operationId": "post_team_leads_create",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -14045,7 +14719,7 @@
                 }
             }
         },
-        "/team/leads/update": {
+        "/api/team/leads/update": {
             "patch": {
                 "tags": [
                     "Lead"
@@ -14053,16 +14727,6 @@
                 "summary": "Update a Lead (Partial PATCH)",
                 "description": "Partially updates an existing CRM lead within the authenticated user's role scope. Only fields included in the JSON body are validated and updated; omitted fields stay unchanged. Executives (`own` scope) cannot reassign `assigned_id` or `team_id` (`403`). Dropdown IDs and enum values come from `GET /team/leads/options`.",
                 "operationId": "patch_team_leads_update",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -14221,7 +14885,7 @@
                 }
             }
         },
-        "/team/leads/status": {
+        "/api/team/leads/status": {
             "patch": {
                 "tags": [
                     "Lead"
@@ -14229,16 +14893,6 @@
                 "summary": "Update Lead Status / Call Note",
                 "description": "Quickly updates a lead's status (`lead_status` -> `leads.lead_type`), `last_lead_action`, `call_status`, `call_note`, and/or `lead_quality` within the authenticated user's role scope. If `last_lead_action` is already `booked`, it cannot be changed (`422`).",
                 "operationId": "patch_team_leads_status",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -14396,7 +15050,7 @@
                 }
             }
         },
-        "/team/followups": {
+        "/api/team/followups": {
             "get": {
                 "tags": [
                     "Follow-up & Visit"
@@ -14404,16 +15058,6 @@
                 "summary": "List Follow-ups & Site Visits (Today / Upcoming / Overdue / Visits / All)",
                 "description": "Returns paginated follow-ups and site visits scoped by the authenticated user's role (`all`, `managed`, `team`, `own`), along with badge `summary` counts across today, upcoming, overdue, and scheduled/conducted visits.",
                 "operationId": "get_team_followups",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -14646,7 +15290,7 @@
                 }
             }
         },
-        "/team/followups/history": {
+        "/api/team/followups/history": {
             "get": {
                 "tags": [
                     "Follow-up & Visit"
@@ -14654,16 +15298,6 @@
                 "summary": "Get Follow-up & Visit History for a Single Lead",
                 "description": "Returns all follow-ups and site visits logged for a specific lead (newest first), with lead header metadata and summary counts. Lead must be within caller's role scope.",
                 "operationId": "get_team_followups_history",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -14792,7 +15426,7 @@
                 }
             }
         },
-        "/team/followups/create": {
+        "/api/team/followups/create": {
             "post": {
                 "tags": [
                     "Follow-up & Visit"
@@ -14800,16 +15434,6 @@
                 "summary": "Create Follow-up or Site Visit",
                 "description": "Creates a follow-up, call log, site visit (auto-generates `visit_code` like `V-1042`), or online presentation for a lead within caller's scope. Enforces web ERP business rules (No Response 4-attempt next date rule, mandatory call outcome & duration rules) and syncs lead status/action without overwriting `booked` leads.",
                 "operationId": "post_team_followups_create",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -14924,7 +15548,7 @@
                 }
             }
         },
-        "/team/followups/update": {
+        "/api/team/followups/update": {
             "patch": {
                 "tags": [
                     "Follow-up & Visit"
@@ -14932,16 +15556,6 @@
                 "summary": "Edit Follow-up or Site Visit (Partial PATCH)",
                 "description": "Partially updates an existing follow-up or site visit. Only the creator, visit owner, visit conductor, or Admin/Super Admin can edit. Supports marking a scheduled visit as `Conducted` (with `talk_time_seconds` and optional `actual_visit_at`) and syncing lead status/action.",
                 "operationId": "patch_team_followups_update",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -15054,7 +15668,7 @@
                 }
             }
         },
-        "/team/flats": {
+        "/api/team/flats": {
             "get": {
                 "tags": [
                     "Booking & Payment"
@@ -15062,16 +15676,6 @@
                 "summary": "Get Flats Inventory",
                 "description": "Read-only project flats/units inventory with availability summary counts (`total`, `available`, `booked`, `sold`) and active booking metadata.",
                 "operationId": "get_team_flats",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -15240,7 +15844,7 @@
                 }
             }
         },
-        "/team/bookings": {
+        "/api/team/bookings": {
             "get": {
                 "tags": [
                     "Booking & Payment"
@@ -15248,16 +15852,6 @@
                 "summary": "Get Role-Scoped Booking List",
                 "description": "Read-only role-scoped booking list with financial summary totals, pagination, and date/status/search filters. Defaults to active non-refunded bookings (`booked` / `completed`).",
                 "operationId": "get_team_bookings",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -15477,7 +16071,7 @@
                 }
             }
         },
-        "/team/bookings/details": {
+        "/api/team/bookings/details": {
             "get": {
                 "tags": [
                     "Booking & Payment"
@@ -15485,16 +16079,6 @@
                 "summary": "Get Booking Payment & EMI Details",
                 "description": "Returns a single booking's full details, 1:1 ERP payment/due breakdown, payment transactions, EMI schedules, and refund status.",
                 "operationId": "get_team_booking_details",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -15587,7 +16171,7 @@
                 }
             }
         },
-        "/team/sales/team-members": {
+        "/api/team/sales/team-members": {
             "get": {
                 "tags": [
                     "Leader / Manager"
@@ -15595,16 +16179,6 @@
                 "summary": "Get Assignable Sales Team Members",
                 "description": "Returns assignable sales team members within the caller's role scope (`all`, `managed`, `team`, or `own`), along with scoped teams and optional active lead workload counts.",
                 "operationId": "get_team_sales_members",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -15714,7 +16288,7 @@
                 }
             }
         },
-        "/team/leads/assign": {
+        "/api/team/leads/assign": {
             "post": {
                 "tags": [
                     "Leader / Manager"
@@ -15722,16 +16296,6 @@
                 "summary": "Assign or Reassign Leads (Single / Bulk)",
                 "description": "Assigns or reassigns one or up to 200 leads to a target sales user within the caller's managed team scope, recording history and sending notifications. Restricted to Team Leaders, Sales Managers, Head of Sales, and Management.",
                 "operationId": "post_team_leads_assign",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -15867,7 +16431,7 @@
                 }
             }
         },
-        "/team/leads/delete-request": {
+        "/api/team/leads/delete-request": {
             "post": {
                 "tags": [
                     "Leader / Manager"
@@ -15875,16 +16439,6 @@
                 "summary": "Submit Lead Delete Request",
                 "description": "Submits a pending lead deletion request for approval. Prevents duplicate pending requests for the same lead (`409 Conflict`).",
                 "operationId": "post_team_leads_delete_request",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -16020,7 +16574,7 @@
                 }
             }
         },
-        "/team/sales/summary": {
+        "/api/team/sales/summary": {
             "get": {
                 "tags": [
                     "Leader / Manager"
@@ -16028,16 +16582,6 @@
                 "summary": "Get Own or Team Sales Summary KPIs",
                 "description": "Returns sales KPIs across leads, follow-ups/visits, bookings & collections, pending delete requests, targets, and optional per-member breakdown scoped to caller's role.",
                 "operationId": "get_team_sales_summary",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -16210,7 +16754,7 @@
                 }
             }
         },
-        "/team/tasks/today": {
+        "/api/team/tasks/today": {
             "get": {
                 "tags": [
                     "Task"
@@ -16218,16 +16762,6 @@
                 "summary": "Get Today's Tasks",
                 "description": "Retrieves the authenticated user's tasks due today (`DATE(deadline) = CURDATE()`), along with status summary counts (`all`, `pending`, `in_progress`, `completed`, `overdue`), sub-task progress summaries, and pagination.",
                 "operationId": "get_team_tasks_today",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -16332,7 +16866,7 @@
                 }
             }
         },
-        "/team/advance-salary/limit": {
+        "/api/team/advance-salary/limit": {
             "get": {
                 "tags": [
                     "Advance Salary"
@@ -16340,16 +16874,6 @@
                 "summary": "Get Max Advance Salary Limit",
                 "description": "Returns the authenticated employee's basic salary and eligible maximum advance salary limit (up to 50% of basic salary, auto-adjusted in payroll).",
                 "operationId": "get_team_advance_salary_limit",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -16440,7 +16964,7 @@
                 }
             }
         },
-        "/team/advance-salary": {
+        "/api/team/advance-salary": {
             "get": {
                 "tags": [
                     "Advance Salary"
@@ -16448,16 +16972,6 @@
                 "summary": "Get Advance Salary History or Single Details",
                 "description": "Returns paginated advance salary request history with summary counts and filters (`from_date`, `to_date`, `status`, `search`, `page`, `per_page`). Pass `?id={id}` to fetch a single request's details (`{ employee, request }`); `attachment` is `null` if no file was uploaded.",
                 "operationId": "get_team_advance_salary_history",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -16629,7 +17143,7 @@
                 }
             }
         },
-        "/team/advance-salary/apply": {
+        "/api/team/advance-salary/apply": {
             "post": {
                 "tags": [
                     "Advance Salary"
@@ -16637,16 +17151,6 @@
                 "summary": "Apply for Advance Salary",
                 "description": "Submits an advance salary request via `multipart/form-data` (rejects non-multipart requests with `415`). Validates `amount` against the 50% basic salary limit and `repayment_month` (`YYYY-MM`). Supports an optional PDF/image `attachment`.",
                 "operationId": "post_team_advance_salary_apply",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -16782,7 +17286,7 @@
                 }
             }
         },
-        "/team/advance-salary/attachment": {
+        "/api/team/advance-salary/attachment": {
             "get": {
                 "tags": [
                     "Advance Salary"
@@ -16790,16 +17294,6 @@
                 "summary": "View Advance Salary Attachment",
                 "description": "Authenticated viewer that streams the raw PDF or image binary attached to an advance salary request.",
                 "operationId": "get_team_advance_salary_attachment",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -16884,7 +17378,7 @@
                 }
             }
         },
-        "/team/expense-adjustments": {
+        "/api/team/expense-adjustments": {
             "get": {
                 "tags": [
                     "Expense Adjustment"
@@ -16892,16 +17386,6 @@
                 "summary": "Get Expense Adjustment History or Single Details",
                 "description": "Returns paginated expense adjustment request history with summary totals and filters (`from_date`, `to_date`, `category`, `status`, `search`, `page`, `per_page`). Pass `?id={id}` to fetch a single request's details (`{ employee, request }`). Note: `project` can be `null`.",
                 "operationId": "get_team_expense_adjustments_history",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -17092,7 +17576,7 @@
                 }
             }
         },
-        "/team/expense-adjustments/apply": {
+        "/api/team/expense-adjustments/apply": {
             "post": {
                 "tags": [
                     "Expense Adjustment"
@@ -17100,16 +17584,6 @@
                 "summary": "Apply for Expense Adjustment",
                 "description": "Submits an out-of-pocket expense adjustment request via `multipart/form-data` (rejects non-multipart requests with `415`). If `category` is omitted, defaults to `Other Expense`. Supports up to 4 PDF/image receipt files via `receipt` or `receipts[]` (max 10 MB each).",
                 "operationId": "post_team_expense_adjustments_apply",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -17245,7 +17719,7 @@
                 }
             }
         },
-        "/team/expense-adjustments/receipt": {
+        "/api/team/expense-adjustments/receipt": {
             "get": {
                 "tags": [
                     "Expense Adjustment"
@@ -17253,16 +17727,6 @@
                 "summary": "View Expense Adjustment Receipt",
                 "description": "Authenticated viewer that streams the raw PDF or image binary receipt file at the given `index` (from `adjustment/` or legacy `receipts/`).",
                 "operationId": "get_team_expense_adjustments_receipt",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -17359,7 +17823,7 @@
                 }
             }
         },
-        "/team/approvals": {
+        "/api/team/approvals": {
             "get": {
                 "tags": [
                     "Approval Center"
@@ -17367,16 +17831,6 @@
                 "summary": "List Approval Center Requests",
                 "description": "Lists pending or historical approval requests across leave, missed punch, late, advance salary, and expense adjustment modules with tab counts, approver capability flags, and full type-specific `details`.\n\nFull type-specific details object depending on `type`:\n- **`leave`:** `leave_type_id`, `leave_type_name`, `is_paid`, `quota_days`, `remaining_balance`, `start_date`, `end_date`, `requested_days`, `approved_days`, `day_type`, `half_day_period`, `reason`, `attachment { filename, size_bytes, url }`, `created_at`, `updated_at`\n- **`missed_punch`:** `office_id`, `attendance_id`, `attendance_date`, `punch_type`, `punch_time`, `punch_datetime`, `reason`, `note`, `proof_image { filename, size_bytes, url }`, `created_at`, `updated_at`\n- **`late`:** `attendance_id`, `attendance_date`, `shift_start_time`, `punch_in_time`, `late_minutes`, `reason_type`, `reason_description`, `created_at`, `updated_at`\n- **`advance`:** `request_date`, `amount`, `employee_basic_salary`, `eligible_50pct_limit`, `approved_amount`, `paid_amount`, `paid_back_amount`, `remaining_balance`, `installment_amount`, `repayment_month`, `deduction_start_month`, `deduction_end_month`, `deduction_months`, `reason`, `approval_request_id`, `approved_date`, `attachment { filename, size_bytes, url }`, `created_at`, `updated_at`\n- **`adjustment`:** `request_date`, `requisition_type`, `category`, `amount`, `approved_amount`, `paid_amount`, `note`, `department { id, name }`, `project { id, name }`, `location`, `purpose_to_visit`, `mode_of_transport`, `settlement_status`, `receipts [{ index, filename, url }]`, `approved_at`, `paid_at`, `created_at`, `updated_at`",
                 "operationId": "get_team_approvals",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -17535,7 +17989,7 @@
                 }
             }
         },
-        "/team/approvals/show": {
+        "/api/team/approvals/show": {
             "get": {
                 "tags": [
                     "Approval Center"
@@ -17543,16 +17997,6 @@
                 "summary": "Get Single Approval Request Details",
                 "description": "Returns the full request object (including `employee`, `approval_stages`, `can_approve`, `can_reject`, and type-specific `details`) for a single request.\n\nFull type-specific details object depending on `type`:\n- **`leave`:** `leave_type_id`, `leave_type_name`, `is_paid`, `quota_days`, `remaining_balance`, `start_date`, `end_date`, `requested_days`, `approved_days`, `day_type`, `half_day_period`, `reason`, `attachment { filename, size_bytes, url }`, `created_at`, `updated_at`\n- **`missed_punch`:** `office_id`, `attendance_id`, `attendance_date`, `punch_type`, `punch_time`, `punch_datetime`, `reason`, `note`, `proof_image { filename, size_bytes, url }`, `created_at`, `updated_at`\n- **`late`:** `attendance_id`, `attendance_date`, `shift_start_time`, `punch_in_time`, `late_minutes`, `reason_type`, `reason_description`, `created_at`, `updated_at`\n- **`advance`:** `request_date`, `amount`, `employee_basic_salary`, `eligible_50pct_limit`, `approved_amount`, `paid_amount`, `paid_back_amount`, `remaining_balance`, `installment_amount`, `repayment_month`, `deduction_start_month`, `deduction_end_month`, `deduction_months`, `reason`, `approval_request_id`, `approved_date`, `attachment { filename, size_bytes, url }`, `created_at`, `updated_at`\n- **`adjustment`:** `request_date`, `requisition_type`, `category`, `amount`, `approved_amount`, `paid_amount`, `note`, `department { id, name }`, `project { id, name }`, `location`, `purpose_to_visit`, `mode_of_transport`, `settlement_status`, `receipts [{ index, filename, url }]`, `approved_at`, `paid_at`, `created_at`, `updated_at`",
                 "operationId": "get_team_approvals_show",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -17677,7 +18121,7 @@
                 }
             }
         },
-        "/team/approvals/action": {
+        "/api/team/approvals/action": {
             "post": {
                 "tags": [
                     "Approval Center"
@@ -17685,16 +18129,6 @@
                 "summary": "Approve or Reject Request (Unified Action)",
                 "description": "Approves or rejects an approval center request (`leave`, `missed_punch`, `late`, `advance`, or `adjustment`). Returns the updated full request object with refreshed `status`, `approval_stages`, and `details`.",
                 "operationId": "post_team_approvals_action",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -17865,7 +18299,7 @@
                 }
             }
         },
-        "/team/approvals/approve": {
+        "/api/team/approvals/approve": {
             "post": {
                 "tags": [
                     "Approval Center"
@@ -17873,16 +18307,6 @@
                 "summary": "Approve Request (Shortcut)",
                 "description": "Shortcut for `POST /team/approvals/action` with `action: \"approve\"` (no `action` field needed). Returns the updated full request object.",
                 "operationId": "post_team_approvals_approve",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -18023,7 +18447,7 @@
                 }
             }
         },
-        "/team/approvals/reject": {
+        "/api/team/approvals/reject": {
             "post": {
                 "tags": [
                     "Approval Center"
@@ -18031,16 +18455,6 @@
                 "summary": "Reject Request (Shortcut)",
                 "description": "Shortcut for `POST /team/approvals/action` with `action: \"reject\"` (no `action` field needed). Returns the updated full request object.",
                 "operationId": "post_team_approvals_reject",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -18189,16 +18603,6 @@
                 "summary": "Task-based KPI Analytics (All 16 Departments & Individual)",
                 "description": "Calculates on-time task completion KPIs from the `tasks` table with department breakdown (all 16 departments), shared category breakdown, optional individual 6-metric scorecard, data quality checks, and task evidence preview (up to 400 rows).\n\n**Authentication:** Requires an authenticated user session (`Authorization: Bearer <ACCESS_TOKEN>` hydrated via `AuthMiddleware`, or `Cookie: PHPSESSID=<SESSION_ID>`).\n\n**Note:** If `member_id` / `employee_id` / `person_id` is omitted, `individual` is returned as `null`.",
                 "operationId": "get_my_work_kpi_analytics",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -18480,16 +18884,6 @@
                 "summary": "Live Weighted KPI Scorecard (Sales & CED)",
                 "description": "Calculates the live read-only Weighted KPI Scorecard directly from ERP tables (`sales_targets`, `lead_bookings`, `kpi_metric_definitions`, `KpiErpFeedService`) for **Sales (8 KPIs = 100%)** and **Client Experience / CED (6 KPIs = 100%)**.\n\nReturns `{ \"ok\": true, \"supported\": false }` for all other departments.\n\n**Authentication:** Requires an authenticated user session (`Authorization: Bearer <ACCESS_TOKEN>` hydrated via `AuthMiddleware`, or `Cookie: PHPSESSID=<SESSION_ID>`).",
                 "operationId": "get_my_work_weighted_kpi",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -18663,251 +19057,7 @@
                 }
             }
         },
-        "/my-profile": {
-            "get": {
-                "tags": [
-                    "Profile"
-                ],
-                "summary": "Get My Profile (HTML View)",
-                "description": "Returns the employee's self-service profile page as a full HTML view (`text/html`, not JSON).\n\n**Note:** Uses web `$_SESSION['user']`. Send `Cookie: PHPSESSID=<SESSION_ID>` and/or `Authorization: Bearer <ACCESS_TOKEN>`.",
-                "operationId": "get_my_profile",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP",
-                        "description": "Production Server"
-                    }
-                ],
-                "security": [
-                    {
-                        "bearerAuth": []
-                    },
-                    {
-                        "phpSessionCookie": []
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Full HTML profile page (`text/html`).",
-                        "content": {
-                            "text/html": {
-                                "schema": {
-                                    "type": "string",
-                                    "example": "<!DOCTYPE html><html>...</html>"
-                                }
-                            }
-                        }
-                    },
-                    "302": {
-                        "description": "Unauthenticated; redirects to login page."
-                    }
-                }
-            }
-        },
-        "/my-profile/update-info": {
-            "post": {
-                "tags": [
-                    "Profile"
-                ],
-                "summary": "Update Profile Info",
-                "description": "Updates the authenticated employee's personal profile fields via `application/x-www-form-urlencoded` form POST and returns JSON.\n\n**Note:** Uses web `$_SESSION['user']` + `$_POST` (not JSON request body). Send `Cookie: PHPSESSID=<SESSION_ID>` and/or `Authorization: Bearer <ACCESS_TOKEN>`.\n\n**Warning:** Any field omitted from the POST payload will be overwritten with `\"\"` (empty string) or `null` (for `dob`), except `office_branch_id`, which is optional and only updated when a valid active branch ID is provided.",
-                "operationId": "post_my_profile_update_info",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP",
-                        "description": "Production Server"
-                    }
-                ],
-                "security": [
-                    {
-                        "bearerAuth": []
-                    },
-                    {
-                        "phpSessionCookie": []
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/x-www-form-urlencoded": {
-                            "schema": {
-                                "$ref": "#/components/schemas/ProfileInfoUpdateRequest"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "JSON result of profile info update (`success: true` on update, or `success: false` on unauthorized/error).",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ProfileInfoUpdateResponse"
-                                },
-                                "examples": {
-                                    "success": {
-                                        "summary": "Updated successfully",
-                                        "value": {
-                                            "success": true,
-                                            "message": "Profile information updated successfully!"
-                                        }
-                                    },
-                                    "unauthorized": {
-                                        "summary": "Unauthorized / no employee session",
-                                        "value": {
-                                            "success": false,
-                                            "message": "Unauthorized or employee session not found."
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/my-profile/update-photo": {
-            "post": {
-                "tags": [
-                    "Profile"
-                ],
-                "summary": "Update Profile Photo",
-                "description": "Uploads and replaces the authenticated employee's profile photo via `multipart/form-data` and returns JSON with the new `photo_url`.\n\n**Constraints:** Allowed formats: `JPG`, `JPEG`, `PNG`, `WEBP`, `GIF` · Max size: `5MB` · Resized to `300x300` in `public/uploads/employees/`.\n\n**Note:** Uses web `$_SESSION['user']` + `$_FILES['photo']`. Send `Cookie: PHPSESSID=<SESSION_ID>` and/or `Authorization: Bearer <ACCESS_TOKEN>`.",
-                "operationId": "post_my_profile_update_photo",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP",
-                        "description": "Production Server"
-                    }
-                ],
-                "security": [
-                    {
-                        "bearerAuth": []
-                    },
-                    {
-                        "phpSessionCookie": []
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "multipart/form-data": {
-                            "schema": {
-                                "$ref": "#/components/schemas/ProfilePhotoUpdateRequest"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "JSON result of profile photo upload (`success: true` with `photo_url`, or `success: false` on validation/auth error).",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ProfilePhotoUpdateResponse"
-                                },
-                                "examples": {
-                                    "success": {
-                                        "summary": "Photo updated successfully",
-                                        "value": {
-                                            "success": true,
-                                            "message": "Profile photo updated successfully!",
-                                            "photo_url": "string"
-                                        }
-                                    },
-                                    "validationError": {
-                                        "summary": "Invalid file format or size",
-                                        "value": {
-                                            "success": false,
-                                            "message": "Allowed image formats: JPG, PNG, WEBP, GIF."
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/my-profile/update-password": {
-            "post": {
-                "tags": [
-                    "Profile"
-                ],
-                "summary": "Update Profile Password",
-                "description": "Updates the authenticated user's ERP login password via `application/x-www-form-urlencoded` form POST and returns JSON.\n\n**Rules:** Minimum 6 characters · verifies `current_password` · checks Tipsoi password sync (`tipsoi_matched`).\n\n**Note:** Uses web `$_SESSION['user']` + `$_POST` (not JSON request body). Send `Cookie: PHPSESSID=<SESSION_ID>` and/or `Authorization: Bearer <ACCESS_TOKEN>`.",
-                "operationId": "post_my_profile_update_password",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP",
-                        "description": "Production Server"
-                    }
-                ],
-                "security": [
-                    {
-                        "bearerAuth": []
-                    },
-                    {
-                        "phpSessionCookie": []
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/x-www-form-urlencoded": {
-                            "schema": {
-                                "$ref": "#/components/schemas/ProfilePasswordUpdateRequest"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "JSON result of password update (`success: true` with `tipsoi_matched`, or `success: false` on validation/auth error).",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ProfilePasswordUpdateResponse"
-                                },
-                                "examples": {
-                                    "success": {
-                                        "summary": "Password updated successfully",
-                                        "value": {
-                                            "success": true,
-                                            "tipsoi_matched": false,
-                                            "message": "Your ERP login password has been updated successfully!"
-                                        }
-                                    },
-                                    "incorrectPassword": {
-                                        "summary": "Incorrect current password",
-                                        "value": {
-                                            "success": false,
-                                            "message": "Old password is incorrect."
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/team/holidays": {
+        "/api/team/holidays": {
             "get": {
                 "tags": [
                     "Holidays"
@@ -18915,16 +19065,6 @@
                 "summary": "List Holidays (All Employees)",
                 "description": "Lists holidays applicable to the authenticated employee by default (`scope=my`), along with summary totals and `next_holiday`. HR / Admin users may pass `scope=all` to view all holidays across the organization.",
                 "operationId": "get_team_holidays",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -19075,7 +19215,7 @@
                 }
             }
         },
-        "/team/holidays/show": {
+        "/api/team/holidays/show": {
             "get": {
                 "tags": [
                     "Holidays"
@@ -19083,16 +19223,6 @@
                 "summary": "Get Single Holiday Details (All Employees)",
                 "description": "Retrieves details for a single holiday by ID.",
                 "operationId": "get_team_holidays_show",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -19200,7 +19330,7 @@
                 }
             }
         },
-        "/team/holidays/store": {
+        "/api/team/holidays/store": {
             "post": {
                 "tags": [
                     "Holidays"
@@ -19208,16 +19338,6 @@
                 "summary": "Create Holiday (HR / Admin Only)",
                 "description": "Creates a holiday (HR / Admin only). Supports `applies_to`: `\"all\"`, `\"department\"` (requires `department_id`), or `\"employee\"` (requires `employee_id` or `employee_ids[]` array). For bulk `employee_ids`, returns `data: { created_count, items }`.",
                 "operationId": "post_team_holidays_store",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -19380,7 +19500,7 @@
                 }
             }
         },
-        "/team/holidays/update": {
+        "/api/team/holidays/update": {
             "patch": {
                 "tags": [
                     "Holidays"
@@ -19388,16 +19508,6 @@
                 "summary": "Update Holiday (HR / Admin Only)",
                 "description": "Updates an existing holiday (HR / Admin only). Partial update is supported (`id` is required; all other fields are optional). Also accepts `POST` and `PUT`.",
                 "operationId": "patch_team_holidays_update",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -19560,7 +19670,7 @@
                 }
             }
         },
-        "/team/holidays/delete": {
+        "/api/team/holidays/delete": {
             "post": {
                 "tags": [
                     "Holidays"
@@ -19568,16 +19678,6 @@
                 "summary": "Delete Holiday (HR / Admin Only)",
                 "description": "Deletes a holiday by `id` (HR / Admin only). Also accepts `DELETE`.",
                 "operationId": "post_team_holidays_delete",
-                "servers": [
-                    {
-                        "url": "https://staging.thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Staging Server"
-                    },
-                    {
-                        "url": "https://thepremiumhomesltd.com/TPHL-ERP/api",
-                        "description": "Production Server"
-                    }
-                ],
                 "security": [
                     {
                         "bearerAuth": []
@@ -19693,6 +19793,782 @@
                                 "example": {
                                     "success": false,
                                     "message": "Failed to delete holiday.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/team/payslips": {
+            "get": {
+                "tags": [
+                    "Payslips"
+                ],
+                "summary": "Get Payslip Overview, Breakdown & Month Dropdown",
+                "description": "Returns `available_months` for the month dropdown and the full `payslip` breakdown (summary, earnings, deductions, attendance, and `pdf_url`). If no approved/paid payslip exists, returns `200 OK` with `available_months: []` and `payslip: null`.",
+                "operationId": "get_team_payslips",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "month",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "2026-11"
+                        },
+                        "description": "**Optional.** Target month (`YYYY-MM`). Defaults to the latest available payslip."
+                    },
+                    {
+                        "name": "id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "description": "**Optional.** Specific payslip ID."
+                    },
+                    {
+                        "name": "year",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "2026"
+                        },
+                        "description": "**Optional.** Year (`YYYY`) to filter `available_months`."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Payslip retrieved successfully (returns `available_months: []` and `payslip: null` if no approved/paid payslip exists).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamPayslipResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid query parameter.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Invalid month or year format.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Unauthenticated. Valid Bearer token required.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "You do not have permission to view this payslip.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Payslip or employee profile not found.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Payslip not found.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Method not allowed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Method not allowed. Use GET.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Failed to retrieve payslip.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/team/payslips/pdf": {
+            "get": {
+                "tags": [
+                    "Payslips"
+                ],
+                "summary": "Download / View Official Payslip PDF",
+                "description": "Streams the official payslip PDF (`application/pdf`). Pass `download=1` for `Content-Disposition: attachment`; omit `download` for inline viewing.",
+                "operationId": "get_team_payslips_pdf",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "example": 8044
+                        },
+                        "description": "**Optional.** Specific payslip ID (alternative to `month`)."
+                    },
+                    {
+                        "name": "month",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "2026-11"
+                        },
+                        "description": "**Optional.** Target month (`YYYY-MM`). Defaults to the latest available payslip when both `id` and `month` are omitted."
+                    },
+                    {
+                        "name": "download",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "enum": [
+                                0,
+                                1
+                            ],
+                            "example": 1
+                        },
+                        "description": "**Optional.** Pass `1` for `attachment` download header; omit for `inline` preview."
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Official payslip PDF binary stream.",
+                        "headers": {
+                            "Content-Disposition": {
+                                "description": "Inline or attachment header, e.g. `attachment; filename=\"Payslip_CODE_YYYY_MM.pdf\"`.",
+                                "schema": {
+                                    "type": "string",
+                                    "example": "attachment; filename=\"Payslip_CODE_2026_11.pdf\""
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/pdf": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid query parameter.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Invalid payslip id or month format.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Unauthenticated. Valid Bearer token required.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "You do not have permission to access this payslip PDF.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Payslip not found.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Payslip not found.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Method not allowed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Method not allowed. Use GET.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server error while generating PDF.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Failed to generate payslip PDF.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/team/profile": {
+            "get": {
+                "tags": [
+                    "Profile"
+                ],
+                "summary": "Get My Profile (API)",
+                "description": "Retrieves the authenticated employee's full JSON profile including `user`, `personal`, `employment`, `bank`, `completion`, and `office_branches`.",
+                "operationId": "get_team_profile",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Profile retrieved successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamProfileResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Unauthenticated. Valid Bearer token required.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Employee profile not found.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "No employee profile linked to this account.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Method not allowed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Method not allowed. Use GET.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/team/profile/update": {
+            "patch": {
+                "tags": [
+                    "Profile"
+                ],
+                "summary": "Partial Update Profile Info (API)",
+                "description": "Partially updates editable profile fields (`father_name`, `phone`, `emergency_contact`, `dob`, `qualification`, `address`, `social_media1`, `nid`, `experience`, `responsibilities`, `office_branch_id`). Only sent keys are updated. Accepts `application/json` or `multipart/form-data`, and supports `POST`, `PUT`, and `PATCH`.",
+                "operationId": "patch_team_profile_update",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "description": "**Optional (send any fields to update):** `father_name`, `phone`, `emergency_contact`, `dob`, `qualification`, `address`, `social_media1`, `nid`, `experience`, `responsibilities`, `office_branch_id`",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TeamProfileUpdateRequest"
+                            },
+                            "example": {
+                                "phone": "01700000000",
+                                "emergency_contact": "01800000000",
+                                "address": "string",
+                                "qualification": "string",
+                                "office_branch_id": 1
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TeamProfileUpdateRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Profile information updated successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamProfileUpdateResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid input or no editable fields provided.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Invalid profile update payload.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Unauthenticated. Valid Bearer token required.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Employee profile not found.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "No employee profile linked to this account.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Method not allowed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Method not allowed. Use POST, PUT, or PATCH.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Validation failed.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Failed to update profile information.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/team/profile/photo": {
+            "post": {
+                "tags": [
+                    "Profile"
+                ],
+                "summary": "Update Profile Photo (API)",
+                "description": "Uploads and updates the authenticated user's profile photo via `multipart/form-data`. Allowed formats: `JPG`, `JPEG`, `PNG`, `WEBP`, `GIF` (max 5 MB). Automatically resized to `300x300` in `public/uploads/employees/`.",
+                "operationId": "post_team_profile_photo",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "description": "**Required:** `photo`",
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TeamProfilePhotoRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Profile photo updated successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamProfilePhotoResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Missing or invalid photo file (unsupported format or > 5 MB).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Invalid photo file.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Unauthenticated. Valid Bearer token required.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Employee profile not found.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "No employee profile linked to this account.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Method not allowed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Method not allowed. Use POST.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "Invalid Content-Type.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Use multipart/form-data to upload a profile photo.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Failed to save profile photo.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/team/profile/password": {
+            "post": {
+                "tags": [
+                    "Profile"
+                ],
+                "summary": "Change Password (API)",
+                "description": "Changes the authenticated user's ERP login password. Accepts `application/json` or `multipart/form-data`. Minimum 6 characters; verifies `current_password` before updating.",
+                "operationId": "post_team_profile_password",
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "description": "**Required:** `current_password`, `new_password`, `confirm_password`",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TeamProfilePasswordRequest"
+                            },
+                            "example": {
+                                "current_password": "old_password",
+                                "new_password": "new_password",
+                                "confirm_password": "new_password"
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TeamProfilePasswordRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "ERP login password updated successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TeamProfilePasswordResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Incorrect current password or password mismatch.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Current password is incorrect.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Unauthenticated. Valid Bearer token required.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "405": {
+                        "description": "Method not allowed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Method not allowed. Use POST.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed (min 6 chars / mismatch).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "New password must be at least 6 characters.",
+                                    "data": null
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ApiError"
+                                },
+                                "example": {
+                                    "success": false,
+                                    "message": "Failed to update password.",
                                     "data": null
                                 }
                             }
